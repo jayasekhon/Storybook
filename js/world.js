@@ -41,7 +41,9 @@
       const arrow = (dx, dy) => { ctx.beginPath(); ctx.moveTo(x + 22 * q + dx, y + dy); ctx.lineTo(right + dx, y + dy); ctx.lineTo(right + dx, y + ah + dy); ctx.lineTo(x + 22 * q + dx, y + ah + dy); ctx.lineTo(x + dx, y + ah / 2 + dy); ctx.closePath(); };
       arrow(10 * q, 9 * q); ctx.fillStyle = WASH; ctx.fill();
       arrow(0, 0); ctx.fillStyle = IVORY; ctx.fill(); ctx.lineWidth = 2.8 * q; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
-      ctx.fillStyle = INK; ctx.fillText(txt, x + 48 * q, y + ah / 2 + 2 * q);
+      const key = txt === E.timeLabel;            // the arrival time is the key fact: red
+      if (key) { arrow(0, 0); ctx.lineWidth = 3.4 * q; ctx.strokeStyle = RED; ctx.stroke(); }
+      ctx.fillStyle = key ? RED : INK; ctx.fillText(txt, x + 48 * q, y + ah / 2 + 2 * q);
       ctx.restore();
     });
   }
@@ -92,6 +94,7 @@
     [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, svg: D.lamp() }));
     add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, q: 1.6,
       layers: [{ svg: D.signpost(), x: 450, y: 0, w: 80, h: 760 }], draw: drawArms });
+    add({ id: 'ring', overlay: `<svg class="ring" viewBox="0 0 200 110" aria-hidden="true"><path d="M30 60 C26 20 120 8 168 30 C196 44 186 92 120 100 C64 106 22 92 28 58 C30 40 60 24 96 20" fill="none" stroke="#C0262D" stroke-width="5" stroke-linecap="round"/></svg>`, at: 'lane', x: 133, y: -156, z: -699, w: 148, h: 100 });
     add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, q: 1.5, svg: D.envelope() });
     // the house
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
@@ -139,7 +142,6 @@
         ${hint(C.scenes.cover.hint, 'right', 'h-cover')}
       </button>
       <p class="cv-from">from ${esc(C.from)}</p>
-      <p class="cv-when">${esc(E.dateLabel)} &middot; ${esc(E.location)}</p>
     </div></div>`;
   }
   function endCard() {

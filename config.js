@@ -8,7 +8,7 @@ window.INVITE = {
   title: "A Seat at Our Table",
   titleLine1: "A Seat at",          // first line of the cover title (red)
   titleLine2: "Our Table",          // second line (pine)
-  from: "the Sekhon / Dhindsa family",
+  from: "the Sekhon-Dhindsa family",
 
   event: {
     dateLabel: "Friday 25th December",
@@ -18,7 +18,7 @@ window.INVITE = {
     // so these UTC times are the same as UK clock time.
     startUTC: "2026-12-25T15:00:00Z",
     endUTC: "2026-12-25T22:00:00Z",
-    calendarTitle: "Christmas Day with the Sekhon / Dhindsa family"
+    calendarTitle: "Christmas Day with the Sekhon-Dhindsa family"
   },
 
   dressCode: {
@@ -60,7 +60,7 @@ window.INVITE = {
   scenes: {
     cover: {
       kicker: "An invitation for you",
-      flourish: "a Christmas story",
+      flourish: "this Christmas",
       action: "Open the present",
       hint: "tap the bow"
     },

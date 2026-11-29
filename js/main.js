@@ -205,7 +205,7 @@
 
   function arrive() {
     const id = stops[idx].id;
-    if (id === 'tree') { setupTag(); }
+    if (id === 'tree' && GS && !reduce) { const t = $('.tag', overlayRoot); if (t) GS.fromTo(t, { scale: .4, rotation: -18, y: -60, opacity: 0 }, { scale: 1, rotation: -3, y: 0, opacity: 1, duration: .8, ease: 'back.out(1.8)', delay: .15 }); }
     if (id === 'table') lightCandles();
   }
 
@@ -265,12 +265,12 @@
     if (wired) return; wired = true;
     // the gift tag turns over: squeeze flat, swap the words, open back out
     const tagEl = $('.tag', overlayRoot), f = $('.front', tagEl);
-    f.innerHTML = faces.cover;
+    f.innerHTML = faces.gifts;
     let turning = false;
     tagEl.addEventListener('click', () => {
       if (turning) return;
       tag.face++;
-      const content = tag.face % 2 ? faces.gifts : faces.rules;
+      const content = tag.face % 2 ? faces.rules : faces.gifts;
       if (reduce || !GS) { f.innerHTML = content; return; }
       turning = true;
       GS.timeline({ onComplete: () => { turning = false; } })
@@ -357,7 +357,13 @@
   btnNext.addEventListener('click', next);
   btnBack.addEventListener('click', back);
   $('.gift-stage', cover).addEventListener('click', () => { if (idx === 0) go(1); });
-  canvas.addEventListener('click', () => { if (!busy && stops[idx].id === 'door' && !state.knocked) knock(); });
+  // tapping the scene itself: knock at the door, or walk on from the lane / an opened door
+  canvas.addEventListener('click', () => {
+    if (busy || dlg.open || !sheet.hidden) return;
+    const id = stops[idx].id;
+    if (id === 'door' && !state.knocked) knock();
+    else if (id === 'lane' || id === 'door') next();
+  });
 
   let wAcc = 0, wQuiet = null, wFired = false;
   addEventListener('wheel', e => {

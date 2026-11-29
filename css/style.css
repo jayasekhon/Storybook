@@ -32,6 +32,11 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .ov.on{opacity:1;visibility:visible;transition:opacity .5s}
 .ov.on button,.ov.on .placecard{pointer-events:auto}
 .ov[data-id=hintDoor]{display:flex;align-items:center;justify-content:center}
+.ov[data-id=ring]{pointer-events:none}
+.ring{width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
+.ov.on .ring{animation:ringpulse 1.6s ease-in-out infinite}
+@keyframes ringpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:.55}}
+.reduce .ov.on .ring{animation:none}
 .ov .h-door{position:static;transform:none}
 .nogl-fact{display:none}
 .nogl .ov{left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--ns,.8)) !important}
@@ -77,7 +82,7 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 
 .hint{position:absolute;display:flex;align-items:flex-end;gap:2px;color:var(--red);pointer-events:none}
 .cards .hint{animation:bob 1.8s ease-in-out infinite}
-.hint span{font:400 72px/1 "Mrs Saint Delafield",cursive;white-space:nowrap;background:rgba(251,248,241,.94);padding:10px 26px 14px;border-radius:60px;box-shadow:0 0 18px 12px rgba(251,248,241,.9)}
+.hint span{font:600 58px/1.1 "Caveat",cursive;white-space:nowrap;background:rgba(251,248,241,.94);padding:10px 26px 14px;border-radius:60px;box-shadow:0 0 18px 12px rgba(251,248,241,.9)}
 .hint svg{width:80px;height:66px;flex:none;filter:drop-shadow(0 0 6px rgba(251,248,241,.95))}
 .hint.done{display:none}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -92,7 +97,7 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .tag .t-h{font:400 42px/1.05 "Gloock",serif;color:var(--red)}
 .tag .t-b{font:400 30px/1.25 "Special Elite",monospace;margin-top:8px}
 .tag .t-s{font:400 64px/1 "Mrs Saint Delafield",cursive}
-.tag .t-hint{font:italic 400 26px/1.2 "EB Garamond",serif;opacity:.75;margin-top:6px}
+.tag .t-hint{font:600 30px/1.2 "Caveat",cursive;color:var(--red);margin-top:6px}
 .string{pointer-events:none}
 
 .placecard{position:absolute;inset:0;background:var(--ivory);border:2.5px solid var(--ink);box-shadow:10px 10px 0 rgba(201,138,122,.6);padding:20px 26px 22px;text-align:center;color:var(--ink)}
@@ -146,7 +151,7 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .bowb .loopL,.bowb .loopR,.bowb .tails{transform-box:fill-box}
 .bowb .loopL{transform-origin:100% 80%}.bowb .loopR{transform-origin:0 80%}.bowb .tails{transform-origin:50% 0}
 .h-cover{position:absolute;right:calc(50% + var(--bw) * .14);top:calc(50% - var(--bw) * 1.12);align-items:flex-start}
-.h-cover span{font-size:clamp(28px,8.4cqw,40px);margin-top:4px;padding:2px 12px 6px;box-shadow:0 0 10px 6px rgba(251,248,241,.9)}
+.h-cover span{font-size:clamp(22px,6.6cqw,30px);margin-top:4px;padding:2px 12px 6px;box-shadow:0 0 10px 6px rgba(251,248,241,.9)}
 .h-cover svg{width:46px;height:40px}
 
 .end-card .card-in{border:0;outline:0;padding:max(40px,8vh) clamp(26px,8vw,40px) 0;justify-content:flex-start;gap:.8cqh}
