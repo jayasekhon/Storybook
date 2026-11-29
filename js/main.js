@@ -24,6 +24,7 @@
   $('.sheet-slot').innerHTML = window.RSVP.sheetHTML();
   const sheet = $('.sheet');
   const stops = W.stops;
+  const skyArt = $('.skyart'); skyArt.innerHTML = window.DRAW.sky(); window.INK.process(skyArt);
 
   /* ---------- camera ---------- */
   const cam = { ...stops[0] }, bob = { y: 0 };
@@ -31,6 +32,7 @@
   function resize() {
     scale = Math.min(innerWidth / 420, innerHeight / 780);
     stages.forEach(s => s.style.perspective = (800 * scale) + 'px');
+    app.style.setProperty('--s', scale);
     render();
   }
   function render() {
@@ -88,6 +90,7 @@
     $$('.sky').forEach(sk => { const on = sk.dataset.light === stops[idx].tint; GS ? GS.to(sk, { opacity: on ? 1 : 0, duration: 1.4 }) : sk.style.opacity = on ? 1 : 0; });
     GS ? GS.to('.dusk', { opacity: tints[stops[idx].tint], duration: 1.6 }) : $('.dusk').style.opacity = tints[stops[idx].tint];
     $('#main').setAttribute('aria-label', stops[idx].label);
+    const out = idx <= 2; GS ? GS.to(skyArt, { opacity: out ? 1 : 0, duration: 1 }) : skyArt.style.opacity = out ? 1 : 0;
   }
 
   /* ---------- walking ---------- */
@@ -102,14 +105,17 @@
     }
     const tl = GS.timeline({ onUpdate: render, onComplete: () => { stopBob(); render(); done && done(); } });
     startBob();
+    let t = 0;
     path.forEach((k, j) => {
       const a = j ? stops[path[j - 1]] : cam, b = stops[k];
       const dist = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
       const single = path.length === 1;
       const dur = Math.min(3.2, Math.max(1.3, dist / (single ? 700 : 1100)));
       const ease = single ? 'power2.inOut' : (j === 0 ? 'power1.in' : j === path.length - 1 ? 'power2.out' : 'none');
-      if (step > 0) tl.add(() => popStop(b.id, Math.max(0, dur * .35)), '<');
-      tl.to(cam, { ...pick(b), duration: dur, ease }, j ? '>' : 0);
+      // each leg starts exactly when the previous one ends
+      if (step > 0) tl.add(() => popStop(b.id, Math.max(0, dur * .35)), t);
+      tl.to(cam, { ...pick(b), duration: dur, ease }, t);
+      t += dur;
     });
     if (step > 0) tl.add(() => syncEnvelope(n), 0); else syncEnvelope(n, true);
   }
@@ -121,10 +127,11 @@
   function syncEnvelope(n, instant) {
     const b = els.envelope._base;
     const target = n <= 1 ? { x: b.x, y: b.y, z: b.z, o: 1 } : { x: 0, y: 60, z: -2398, o: 0 };
+    if (envBob) n <= 1 ? envBob.play() : envBob.pause();
     if (instant || reduce || !GS) { Object.assign(env, target); envRender(); return; }
     GS.to(env, { ...target, duration: n === 2 ? 2.6 : 1.2, ease: 'power1.inOut', onUpdate: envRender });
   }
-  if (GS && !reduce) GS.to(els.envelope.querySelector('.pi'), { y: -10, rotation: 4, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  const envBob = GS && !reduce ? GS.to(els.envelope.querySelector('.pi'), { y: -10, rotation: 4, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }) : null;
 
   function fadeCut(mid, done) {
     const veil = $('.fadeveil');
@@ -230,13 +237,18 @@
     $('.back', tagEl).setAttribute('aria-hidden', 'true');
   }
   setupTag(); tag.set = false;
+  // the tag turns over: squeeze flat, swap the words, open back out (2D only, so no browser can lose it)
+  let turning = false;
   tagEl.addEventListener('click', () => {
+    if (turning) return;
     tag.face++;
-    const showBack = tag.face % 2 === 1, content = tag.face % 2 ? faces.gifts : faces.rules;
-    const f = $('.front', tagEl), b = $('.back', tagEl), target = showBack ? b : f, other = showBack ? f : b;
+    const content = tag.face % 2 ? faces.gifts : faces.rules, f = $('.front', tagEl);
     if (reduce || !GS) { f.innerHTML = content; return; }
-    target.innerHTML = content; target.removeAttribute('aria-hidden'); other.setAttribute('aria-hidden', 'true');
-    tag.rot += 180; GS.to(tagEl, { rotationY: tag.rot, duration: .8, ease: 'power2.inOut' });
+    turning = true;
+    GS.timeline({ onComplete: () => { turning = false; } })
+      .to(tagEl, { scaleX: 0, duration: .22, ease: 'power2.in' })
+      .add(() => { f.innerHTML = content; })
+      .to(tagEl, { scaleX: 1, duration: .32, ease: 'back.out(1.6)' });
   });
 
   /* ---------- candles ---------- */

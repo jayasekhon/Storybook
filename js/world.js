@@ -29,7 +29,6 @@
     const P = [];
     const add = p => P.push(p);
     // ----- lane -----
-    add({ id: 'sky', x: 0, y: 60, z: -5600, w: 10800, h: 2700, html: D.sky() });
     add({ id: 'road', ground: true, x: 0, y: G, z: -2380, w: 820, h: 2900, html: D.road(820, 2900) });
     [[-340, -560], [350, -760], [-360, -1020], [340, -1260], [-330, -1520], [350, -1760], [-340, -2010], [345, -2230],
      [-720, -900], [720, -1300], [-740, -1700]].forEach(([x, z], i) =>
@@ -46,16 +45,16 @@
       ${hint(C.scenes.door.action, 'up', 'h-door')}` });
     add({ id: 'coat', pop: true, stop: 'tree', x: -150, y: G, z: -2560, w: 300, h: 600, html: D.coatStand() });
     // ----- sitting room -----
-    add({ id: 'floor1', ground: true, x: 0, y: G, z: -3500, w: 4800, h: 1100, html: floor(4800, 1100, 4) });
-    add({ id: 'wall1', near: 1700, x: 0, y: G + 2, z: -3500, w: 4800, h: 1600, html: D.roomWall(4800, 1600, 3, 380) });
+    add({ id: 'floor1', ground: true, x: 0, y: G, z: -3500, w: 2600, h: 1100, html: floor(2600, 1100, 4) });
+    add({ id: 'wall1', near: 1700, x: 0, y: G + 2, z: -3500, w: 2600, h: 1500, html: D.roomWall(2600, 1500, 3, 380) });
     add({ id: 'fire', pop: true, stop: 'tree', x: 400, y: G, z: -3460, w: 450, h: 510, html: D.fireplace() });
     add({ id: 'tree', pop: true, stop: 'tree', x: -300, y: G + 4, z: -3150, w: 480, h: 705, html: D.tree() });
     add({ id: 'presents', pop: true, stop: 'tree', x: 90, y: G, z: -2980, w: 510, h: 270, html: D.presents() });
     add({ id: 'tag', pop: true, stop: 'tree', x: -10, y: G - 60, z: -2940, w: 340, h: 250, html: `<svg class="string" viewBox="0 0 340 250" aria-hidden="true"><path d="M330 8 C300 40 260 30 236 70" fill="none" stroke="#C0262D" stroke-width="2"/></svg>
       <button class="tag" type="button"><span class="face front"></span><span class="face back"></span></button>` });
     // ----- dining room -----
-    add({ id: 'floor2', ground: true, x: 0, y: G, z: -4900, w: 4800, h: 1400, html: floor(4800, 1400, 8) });
-    add({ id: 'wall2', near: 2400, x: 0, y: G + 2, z: -4900, w: 4800, h: 1600, html: D.roomWall(4800, 1600, 9, 0) });
+    add({ id: 'floor2', ground: true, x: 0, y: G, z: -4900, w: 2600, h: 1400, html: floor(2600, 1400, 8) });
+    add({ id: 'wall2', near: 2400, x: 0, y: G + 2, z: -4900, w: 2600, h: 1500, html: D.roomWall(2600, 1500, 9, 0) });
     add({ id: 'garland', x: 0, y: -420, z: -4890, w: 1100, h: 134, html: D.garland(900) });
     [[-420], [420]].forEach(([x], i) => add({ id: 'sconce' + i, x, y: -120, z: -4890, w: 84, h: 192, html: D.sconce(), glow: [42, 40] }));
     [[-330, -4050], [330, -4050], [-330, -4420], [330, -4420], [0, -4760]].forEach(([x, z], i) =>
@@ -141,7 +140,7 @@
   }
 
   /* hide flat cards that have slipped behind the camera */
-  function cull(els, c) { for (const id in els) { const el = els[id], b = el._base; const dz0 = b.z - c.z; if (b.ground) { const v = dz0 > -20 ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; continue; } const dz = b.z - c.z; const v = dz > -20 || (b.near && dz < -b.near) ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; } }
+  function cull(els, c) { for (const id in els) { const el = els[id], b = el._base; const dz0 = b.z - c.z; if (b.ground) { const v = dz0 > -20 ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; continue; } const dz = b.z - c.z; const v = dz > -20 || dz < -(b.near || 3300) ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; } }
 
   window.WORLD = { stops, build, cull, camCSS, worldCSS, coverCard, endCard, hint, G };
 })();
