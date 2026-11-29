@@ -9,6 +9,7 @@ window.INVITE = {
   titleLine1: "A Seat at",          // first line of the cover title (red)
   titleLine2: "Our Table",          // second line (pine)
   from: "the Sekhon-Dhindsa family",
+  houseNumber: "2A",               // shown in the wreath on the front door
 
   event: {
     dateLabel: "Friday 25th December",

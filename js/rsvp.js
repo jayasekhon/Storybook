@@ -74,12 +74,11 @@
       err = form.querySelector('.sh-err'), msg = card.querySelector('.rmsg'), nm = card.querySelector('.nm'),
       veil = card.querySelector('.veil'), seal = card.querySelector('.seal'), btns = card.querySelectorAll('.pcbtn');
     let attending = null;
-    const prev = store.get(); if (prev && prev.name) input.value = prev.name;
     const close = () => { sheet.hidden = true; input.blur(); hooks.sheet && hooks.sheet(false); };
     btns.forEach(b => b.addEventListener('click', () => {
       attending = b.dataset.a === '1';
       form.querySelector('.sh-k').textContent = attending ? R.yesLabel : R.noLabel;
-      err.textContent = ''; sheet.hidden = false; hooks.sheet && hooks.sheet(true);
+      err.textContent = ''; input.value = ''; sheet.hidden = false; hooks.sheet && hooks.sheet(true);
       setTimeout(() => input.focus({ preventScroll: true }), 60);
     }));
     form.querySelector('.cancel').addEventListener('click', close);

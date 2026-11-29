@@ -47,6 +47,17 @@
       ctx.restore();
     });
   }
+  // the front door: house number in the wreath, then the note
+  function drawDoor(ctx, q, w, h) {
+    const cx = w * .5 * q, cy = h * .239 * q;
+    ctx.save(); ctx.font = `${50 * q}px "Gloock", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 7 * q; ctx.strokeStyle = 'rgba(251,248,241,.9)'; ctx.strokeText(C.houseNumber || '', cx, cy + 3 * q);
+    const g = ctx.createLinearGradient(0, cy - 26 * q, 0, cy + 26 * q); g.addColorStop(0, '#F1CF83'); g.addColorStop(1, '#B98A2E');
+    ctx.fillStyle = g; ctx.fillText(C.houseNumber || '', cx, cy + 3 * q);
+    ctx.lineWidth = 1.6 * q; ctx.strokeStyle = INK; ctx.strokeText(C.houseNumber || '', cx, cy + 3 * q);
+    ctx.restore();
+    drawNote(ctx, q, w, h);
+  }
   // the note pinned to the door
   function drawNote(ctx, q, w, h) {
     const nx = w * .07 * q, ny = h * .33 * q, nw = w * .86 * q, pad = 20 * q;
@@ -97,7 +108,7 @@
     add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, q: 1.5, svg: D.envelope() });
     // the house
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
-    add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawNote });
+    add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawDoor });
     add({ id: 'hintDoor', overlay: hint(C.scenes.door.action, 'up', 'h-door'), at: 'door', x: 0, y: 290, z: -2390, w: 560, h: 120 });
     // sitting room
     add({ id: 'floor1', ground: true, order: -3, x: 0, y: G, z: -3500, w: 2600, h: 1100, q: .45, sw: 5, svg: floor(2600, 1100, 4) });
