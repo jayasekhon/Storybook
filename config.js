@@ -73,8 +73,7 @@ window.INVITE = {
       title: "The Front Door",
       narration: "At the end of the lane was a door with a wreath on it, and pinned to the door was a note.",
       afterKnock: "Inside, the hall was ready: Santa suits, Mrs Claus aprons, spare beards and a row of hats.",
-      action: "Knock",
-      actionDone: "Step inside"
+      action: "Knock on the door"
     },
     tree: {
       flourish: "Chapter Three",

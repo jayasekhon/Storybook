@@ -28,19 +28,13 @@
   <defs>
     <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="2"/>
-      <feDisplacementMap in="SourceGraphic" scale="2.6"/>
-    </filter>
-    <filter id="boil" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence id="boilTurb" type="fractalNoise" baseFrequency=".025" numOctaves="2" seed="1"/>
-      <feDisplacementMap in="SourceGraphic" scale="2.6"/>
+      <feDisplacementMap in="SourceGraphic" scale="2"/>
     </filter>
     <filter id="ribbonWob">
       <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7"/>
       <feDisplacementMap in="SourceGraphic" scale="3"/>
     </filter>
-    <radialGradient id="glow"><stop offset="0" stop-color="#E8B65A" stop-opacity=".8"/><stop offset=".45" stop-color="#E8B65A" stop-opacity=".28"/><stop offset="1" stop-color="#E8B65A" stop-opacity="0"/></radialGradient>
-    <radialGradient id="sunGlow"><stop offset="0" stop-color="#F6D9A8" stop-opacity=".9"/><stop offset="1" stop-color="#F6D9A8" stop-opacity="0"/></radialGradient>
-  </defs>
+    </defs>
 </svg>
 
 <!-- light: one sky per mood, cross-faded -->
@@ -66,11 +60,11 @@
 </svg>
 <svg class="frame bow" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
   <g fill="none" stroke="#C0262D" stroke-width="2.4" stroke-linecap="round" filter="url(#ribbonWob)">
-    <path d="M200 20 C178 -2 146 0 148 15 C150 30 184 30 200 20 C216 30 250 30 252 15 C254 0 222 -2 200 20Z" fill="#F2EDE3"/>
+    <path d="M200 20 C178 -2 146 0 148 15 C150 30 184 30 200 20 C216 30 250 30 252 15 C254 0 222 -2 200 20Z"/>
     <path d="M200 20 C178 7 158 9 157 16 M200 20 C222 7 242 9 243 16"/>
     <path d="M196 24 C186 42 174 52 158 60 M204 24 C214 42 226 52 242 60"/>
     <path d="M199 24 C192 40 182 54 166 64 M201 24 C208 40 218 54 234 64"/>
-    <ellipse cx="200" cy="21" rx="6" ry="5" fill="#FBF8F1"/>
+    <ellipse cx="200" cy="21" rx="6" ry="5"/>
   </g>
 </svg>
 

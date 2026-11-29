@@ -44,7 +44,7 @@
   function panelHTML() {
     return `<section class="rsvp" aria-labelledby="rq">
       <div class="pc-name" aria-live="polite"><span class="nm"></span><span class="veil"></span>
-        <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4 C52 2 60 10 68 14 C76 22 78 30 76 40 C78 52 72 62 64 68 C56 76 46 78 38 76 C26 78 16 72 10 64 C2 56 2 44 4 36 C2 26 10 16 18 10 C24 4 32 4 40 4Z" fill="#C0262D"/><circle cx="40" cy="40" r="25" fill="none" stroke="#8B1E1E" stroke-width="2" opacity=".55"/><g transform="translate(40 46) scale(.32)" fill="#F2EDE3" opacity=".92"><path d="M-36 -18 C-30 -58 0 -86 36 -84 C56 -82 70 -68 74 -50 C62 -58 46 -58 38 -46 C30 -36 32 -26 38 -18 Z"/><path d="M-46 0 C-48 -12 -44 -20 -36 -21 L40 -21 C48 -20 50 -10 48 0 C28 5 -26 5 -46 0 Z"/><circle cx="77" cy="-45" r="11"/></g></svg>
+        <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#C0262D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 4 C52 2 60 10 68 14 C76 22 78 30 76 40 C78 52 72 62 64 68 C56 76 46 78 38 76 C26 78 16 72 10 64 C2 56 2 44 4 36 C2 26 10 16 18 10 C24 4 32 4 40 4Z"/><circle cx="40" cy="40" r="24"/><g transform="translate(37 52) scale(.3)"><path d="M-34 -18 C-28 -56 0 -82 34 -80 C54 -78 66 -64 70 -48 C58 -56 44 -55 37 -44 C30 -34 32 -26 36 -18"/><path d="M-44 0 C-46 -11 -42 -18 -34 -19 L38 -19 C46 -18 48 -9 46 0 C26 5 -24 5 -44 0 Z"/><circle cx="73" cy="-43" r="10"/></g></g></svg>
       </div>
       <h3 class="rq" id="rq">${esc(R.question)}</h3>
       <div class="pcs">
