@@ -105,7 +105,6 @@
     [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, svg: D.lamp() }));
     add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, q: 1.6,
       layers: [{ svg: D.signpost(), x: 450, y: 0, w: 80, h: 760 }], draw: drawArms });
-    add({ id: 'envelope', x: -95, y: -500, z: -760, w: 170, h: 121, q: 1.5, svg: D.envelope() });
     // the house
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
     add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawDoor });

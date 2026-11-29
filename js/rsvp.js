@@ -5,10 +5,10 @@
 (function () {
   const C = window.INVITE, R = C.rsvp;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const store = {
-    get() { try { return JSON.parse(localStorage.getItem('seat-rsvp') || 'null'); } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem('seat-rsvp', JSON.stringify(v)); } catch (e) { } }
-  };
+  // the reply is only remembered while the page is open, so reopening the link starts fresh
+  try { localStorage.removeItem('seat-rsvp'); } catch (e) { }
+  let memo = null;
+  const store = { get() { return memo; }, set(v) { memo = v; } };
   const token = () => ((R.github && R.github.token) || []).join('').trim();
 
   function cleanName(raw) {
@@ -107,7 +107,7 @@
     card.querySelector('.pcs').style.display = ''; card.querySelector('.rq').style.display = '';
     card.querySelector('.nm').textContent = ''; card.querySelector('.seal').style.opacity = 0;
     const m = card.querySelector('.rmsg'); m.textContent = '';
-    try { localStorage.removeItem('seat-rsvp'); } catch (e) { }
+    memo = null;
   }
 
   function ics() {

@@ -31,9 +31,8 @@
 
   /* ---------- camera ---------- */
   const cam = { ...stops[0] }, bob = { y: 0 };
-  const ENV0 = W.pieces().find(p => p.id === 'envelope');
-  const env = { x: ENV0.x, y: ENV0.y, z: ENV0.z, o: 1 }, door = { open: 0, shake: 0 }, glow = { o: 0 };
-  let scale = 1, settledAt = 'cover', envT = 0;
+  const door = { open: 0, shake: 0 }, glow = { o: 0 };
+  let scale = 1, settledAt = 'cover';
   function resize() {
     scale = Math.min(innerWidth / 420, innerHeight / 780);
     app.style.setProperty('--s', scale);
@@ -41,7 +40,7 @@
     if (R) R.resize(innerWidth, innerHeight);
   }
   addEventListener('resize', resize);
-  // draw one frame: camera, props, envelope, door, live overlays
+  // draw one frame: camera, props, door, live overlays
   function frame() {
     if (!R) return;
     R.setCamera({ x: cam.x, y: cam.y + bob.y, z: cam.z, rx: cam.rx, ry: cam.ry });
@@ -49,11 +48,8 @@
       const n = R.nodes[id], p = n.userData && n.userData.p; if (!p) continue;
       if (p.pop) n.rotation.x = -Math.PI / 2 * (1 - n.userData.pop);
       // anything standing up that we've walked past is put away (as the pop-up book turns its page)
-      if (!p.ground && id !== 'envelope') n.visible = p.z - cam.z < -20;
+      if (!p.ground) n.visible = p.z - cam.z < -20;
     }
-    const e = R.nodes.envelope; envT += .016;
-    e.position.set(env.x, -(env.y + (reduce ? 0 : Math.sin(envT * 2) * 8)), env.z); e.rotation.z = reduce ? 0 : Math.sin(envT * 2) * .05;
-    e.userData.mesh.material.opacity = env.o; e.visible = env.o > .01;
     R.nodes.door.rotation.y = door.open * 82 * Math.PI / 180; R.nodes.door.position.x = -200 + door.shake;
     R.halos.forEach(h => h.material.opacity = glow.o);
     R.placeOverlays(busy ? null : settledAt);
@@ -134,7 +130,7 @@
     const path = []; const step = n > from ? 1 : -1;
     for (let k = from + step; step > 0 ? k <= n : k >= n; k += step) path.push(k);
     if (reduce || !GS) {
-      fadeCut(() => { Object.assign(cam, pick(stops[n])); path.forEach(k => popStop(stops[k].id)); syncEnvelope(n, true); }, done);
+      fadeCut(() => { Object.assign(cam, pick(stops[n])); path.forEach(k => popStop(stops[k].id)); }, done);
       return;
     }
     const tl = GS.timeline({ onComplete: () => { stopBob(); done && done(); } });
@@ -151,18 +147,11 @@
       tl.to(cam, { ...pick(b), duration: dur, ease }, t);
       t += dur;
     });
-    if (step > 0) tl.add(() => syncEnvelope(n), 0); else syncEnvelope(n, true);
   }
   const pick = s => ({ x: s.x, y: s.y, z: s.z, rx: s.rx, ry: s.ry });
   function startBob() { if (reduce || !GS) return; bobTween = GS.to(bob, { y: -6, duration: .42, yoyo: true, repeat: -1, ease: 'sine.inOut' }); }
   function stopBob() { if (bobTween) { bobTween.kill(); bobTween = null; } GS && GS.to(bob, { y: 0, duration: .3 }); }
 
-  // the little envelope flies ahead of you, then slips into the letterbox
-  function syncEnvelope(n, instant) {
-    const target = n <= 1 ? { x: ENV0.x, y: ENV0.y, z: ENV0.z, o: 1 } : { x: 0, y: 60, z: -2398, o: 0 };
-    if (instant || reduce || !GS) { Object.assign(env, target); return; }
-    GS.to(env, { ...target, duration: n === 2 ? 2.6 : 1.2, ease: 'power1.inOut' });
-  }
 
   function fadeCut(mid, done) {
     const veil = $('.fadeveil');
@@ -223,27 +212,26 @@
     popStop('lane', 0);
     const finish = () => { introTL = null; cover.hidden = true; Object.assign(cam, pick(stops[1])); if (GS) GS.set(wash, { opacity: 0 }); done(); };
     if (reduce || !GS) { if (GS) GS.to(cover, { opacity: 0, duration: .5, onComplete: finish }); else finish(); return; }
-    introTL = GS.timeline({ onComplete: finish })
+    introTL = GS.timeline({ onComplete: finish, defaults: { ease: 'sine.inOut' } })
       // the bow unties and the lid lifts: light starts to leak out
-      .to($$('.bowb .loopL, .bowb .loopR', cover), { scale: 0, rotation: i => i ? 40 : -40, duration: .45, ease: 'back.in(1.6)' })
-      .to($('.bowb .tails', cover), { y: 30, opacity: 0, duration: .4 }, .15)
-      .to(glowEl, { opacity: .9, scale: .6, duration: .6, ease: 'power1.out' }, .35)
-      .to(lid, { y: '-=170', rotationZ: -18, rotationX: -25, opacity: 0, duration: .8, ease: 'power2.in' }, .4)
+      .to($$('.bowb .loopL, .bowb .loopR', cover), { scale: 0, rotation: i => i ? 40 : -40, duration: .35, ease: 'power2.in' })
+      .to($('.bowb .tails', cover), { y: 24, opacity: 0, duration: .3 }, .1)
+      .to(glowEl, { opacity: 1, scale: .9, duration: .6, ease: 'sine.out' }, .2)
+      .to(lid, { y: '-=150', rotationZ: -16, rotationX: -22, opacity: 0, duration: .6, ease: 'power2.in' }, .25)
       // the sides fall open and gold light spills out
-      .to(flaps, { rotationX: -90, duration: .9, ease: 'bounce.out', stagger: .06 }, .8)
-      .to(glowEl, { opacity: 1, scale: 1.25, duration: 1, ease: 'power2.out' }, .85)
-      .to(rays, { rotation: 25, duration: 3, ease: 'none', transformOrigin: '50% 50%' }, .85)
-      .to($$('.kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { opacity: 0, y: -10, duration: .6 }, 1.1)
-      .to(flaps, { opacity: 0, duration: .9 }, 1.5)
+      .to(flaps, { rotationX: -90, duration: .6, ease: 'power2.out', stagger: .04 }, .5)
+      .to(rays, { rotation: 20, duration: 2.2, ease: 'none', transformOrigin: '50% 50%' }, .3)
+      .to($$('.kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { opacity: 0, duration: .5 }, .6)
+      .to(flaps, { opacity: 0, duration: .5 }, .95)
       // the camera moves into the glow...
-      .to(gift, { scale: 3.2, y: '-=10', duration: 1.6, ease: 'power2.in' }, 1.5)
-      .to(glowEl, { scale: 6, duration: 1.6, ease: 'power2.in' }, 1.5)
+      .to(gift, { scale: 2.6, duration: 1.1, ease: 'power2.in' }, .9)
+      .to(glowEl, { scale: 6, duration: 1.2, ease: 'power2.in' }, .8)
       // ...the screen washes to gold...
-      .to(wash, { opacity: 1, duration: .8, ease: 'power1.in' }, 2.3)
-      .set(cover, { opacity: 0 }, 3.1)
-      .add(() => { Object.assign(cam, pick(stops[1])); }, 3.1)
+      .to(wash, { opacity: 1, duration: .6, ease: 'sine.in' }, 1.35)
+      .set(cover, { opacity: 0 }, 1.95)
+      .add(() => { Object.assign(cam, pick(stops[1])); }, 1.95)
       // ...and the lane fades in
-      .to(wash, { opacity: 0, duration: 1.4, ease: 'power1.out' }, 3.3);
+      .to(wash, { opacity: 0, duration: .9, ease: 'sine.out' }, 2.0);
   }
   function resetPresent() {
     cover.hidden = false; state.opened = false;
@@ -264,7 +252,7 @@
     tag.face = 0; const f = $('.tag .front', overlayRoot); if (f) f.innerHTML = faces.gifts;
     lit = false; glow.o = 0; state.replied = false;
     const pc = $('.placecard', overlayRoot); if (pc) window.RSVP.reset(pc);
-    idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
+    idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); updateUI();
   }
 
   /* ---------- the door ---------- */
