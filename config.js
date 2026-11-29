@@ -64,7 +64,9 @@ window.INVITE = {
       kicker: "An invitation for you",
       flourish: "this Christmas",
       action: "Open the present",
-      hint: "tap the bow"
+      hint: "tap the bow",
+      // the first line of the story, written inside the box
+      boxLine: "Once upon a Christmas afternoon, a little invitation set off down the lane to find you."
     },
     lane: {
       flourish: "Chapter One",

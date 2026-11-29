@@ -105,7 +105,7 @@
     [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, svg: D.lamp() }));
     add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, q: 1.6,
       layers: [{ svg: D.signpost(), x: 450, y: 0, w: 80, h: 760 }], draw: drawArms });
-    add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, q: 1.5, svg: D.envelope() });
+    add({ id: 'envelope', x: -95, y: -500, z: -760, w: 170, h: 121, q: 1.5, svg: D.envelope() });
     // the house
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
     add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawDoor });
@@ -151,6 +151,14 @@
         ${hint(C.scenes.cover.hint, 'right', 'h-cover')}
       </button>
       <p class="cv-from">from ${esc(C.from)}</p>
+      <div class="boxtop" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><g fill="#EFE3D4" stroke="#8B1E1E" stroke-width=".7" stroke-linejoin="round">
+          <path d="M20 20 L80 20 L94 3 L6 3 Z"/><path d="M80 80 L20 80 L6 97 L94 97 Z"/><path d="M20 20 L20 80 L3 94 L3 6 Z"/><path d="M80 20 L80 80 L97 94 L97 6 Z"/></g>
+          <g stroke="#C0262D" stroke-width="2.4" opacity=".75"><path d="M50 3 L50 20 M50 80 L50 97 M3 50 L20 50 M80 50 L97 50"/></g>
+          <g fill="none" stroke="#8B1E1E" stroke-width=".35" opacity=".6"><path d="M30 10 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1 M70 12 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1 M10 32 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1 M90 68 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1 M32 90 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1 M68 92 l0 -3 m0 1.5 l-2 -1 m2 1 l2 -1"/></g>
+          <rect x="20" y="20" width="60" height="60" fill="#FBF8F1" stroke="#8B1E1E" stroke-width=".8"/></svg>
+        <div class="bt-in"><span class="b-k">${esc(C.scenes.lane.flourish)}</span><span class="b-t">${esc(C.scenes.cover.boxLine || C.scenes.lane.narration)}</span></div>
+      </div>
     </div></div>`;
   }
   function endCard() {

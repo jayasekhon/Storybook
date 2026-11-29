@@ -115,7 +115,7 @@
     <path d="M24 60 L41 44 L58 60 Z"/>${hat(42, 48, .55, 8)}
     <path class="t" d="M14 758 l6 -16 l4 16 M60 758 l5 -18 l4 18 M4 758 l4 -10"/>
     ${holly(46, 640, .9, -20, 3)}`);
-  const envelope = () => S(90, 64, `<g transform="rotate(-10 45 32)"><path class="f" data-w="pale" d="M10 12 L80 12 L80 56 L10 56 Z"/><path d="M10 12 L45 38 L80 12"/><circle class="f r" data-w="red" cx="45" cy="38" r="6"/></g>
+  const envelope = () => S(90, 64, `<g transform="rotate(-10 45 32)"><path class="f" data-w="pale" d="M10 12 L80 12 L80 56 L10 56 Z"/><path d="M10 12 L45 38 L80 12"/><circle class="f r" data-w="red" cx="45" cy="38" r="7"/><path class="r t" d="M41 38 l8 0 M45 34 l0 8"/></g><path class="t" d="M-6 22 c6 -2 10 0 14 2 M-10 32 c8 -2 12 0 16 2 M-4 44 c5 -2 9 0 12 2"/>
     <path class="t" d="M2 40 c-4 -6 0 -12 6 -14 M86 8 c4 2 6 6 4 10"/>`);
   function road(w = 800, h = 1400) {
     return S(w, h, `<path d="M${w / 2 - 120} 0 L${w / 2 - 120} ${h} M${w / 2 + 120} 0 L${w / 2 + 120} ${h}"/>
