@@ -126,16 +126,10 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .gift-stage .shadow{position:absolute;left:50%;top:50%;width:calc(var(--bw) * 1.9);height:calc(var(--bw) * .5);margin:calc(var(--bh) * .55) 0 0 calc(var(--bw) * -.95);border-radius:50%;background:radial-gradient(ellipse,rgba(139,30,30,.14),transparent 70%)}
 .gift{position:relative;width:var(--bw);height:var(--bh);transform-style:preserve-3d;transform:translateY(calc(var(--bh) * .25)) rotateX(-22deg) rotateY(-30deg)}
 .gift .face{position:absolute;inset:0;transform-style:preserve-3d}
-.boxtop{position:absolute;left:50%;top:50%;width:min(96%,400px);aspect-ratio:1;transform:translate(-50%,-50%);container-type:inline-size;opacity:0;pointer-events:none}
-.boxtop svg{position:absolute;inset:0;width:100%;height:100%}
-.bt-in{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;text-align:center}
-.b-k{font:400 10cqw/1 "Mrs Saint Delafield",cursive;color:var(--red)}
-.b-t{font:italic 400 5.1cqw/1.3 "EB Garamond",serif;color:var(--ink)}
-.gust{position:absolute;inset:0;pointer-events:none;z-index:57;opacity:0}
-.gust svg{width:100%;height:100%;overflow:visible}
-.gust path{fill:none;stroke-linecap:round}
-.env2d{position:absolute;left:0;top:0;width:120px;pointer-events:none;z-index:58;opacity:0;filter:drop-shadow(0 4px 6px rgba(80,35,18,.18))}
-.env2d svg{width:100%;height:auto;display:block;overflow:visible}
+.goldglow{position:absolute;left:50%;top:50%;width:calc(var(--bw) * 2.6);height:calc(var(--bw) * 2.6);margin:calc(var(--bw) * -1.45) 0 0 calc(var(--bw) * -1.3);border-radius:50%;pointer-events:none;opacity:0;transform:scale(.2);
+  background:radial-gradient(circle,rgba(255,244,214,1) 0,rgba(246,214,140,.95) 22%,rgba(232,182,90,.55) 45%,rgba(232,182,90,0) 70%)}
+.goldglow svg{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.goldwash{position:absolute;inset:0;z-index:62;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,#FFF6E0 0,#F6DDA4 45%,#EBC177 100%)}
 .gift .face.front{transform:translateZ(calc(var(--bw) / 2))}
 .gift .face.back{transform:rotateY(180deg) translateZ(calc(var(--bw) / 2))}
 .gift .face.left{transform:rotateY(-90deg) translateZ(calc(var(--bw) / 2))}

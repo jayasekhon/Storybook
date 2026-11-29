@@ -210,77 +210,47 @@
     if (id === 'table') lightCandles();
   }
 
-  /* ---------- the present: it opens, you look inside, a gust blows the invitation out, you follow it ---------- */
-  cards.insertAdjacentHTML('beforeend', `<div class="gust" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="none">
-      <path d="M-30 520 C60 500 120 530 190 500 C250 474 240 430 205 438 C178 446 188 478 222 470" stroke="#8B1E1E" stroke-width="2.4" vector-effect="non-scaling-stroke"/>
-      <path d="M-40 580 C80 560 170 590 260 552 C330 522 330 470 290 474" stroke="#C0262D" stroke-width="2" vector-effect="non-scaling-stroke"/>
-      <path d="M-20 450 C70 436 130 452 200 426 C270 400 320 360 420 330" stroke="#8B1E1E" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
-      <path d="M40 630 C140 610 220 620 300 590 C360 566 400 520 440 500" stroke="#8B1E1E" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg></div>
-    <div class="env2d" aria-hidden="true">${window.DRAW.envelope()}</div>`);
-  window.INK.process(cards);
-  const gust = $('.gust'), env2d = $('.env2d');
+  /* ---------- the present: it opens, gold light spills out, we go into the glow and come out in the lane ---------- */
+  const wash = $('.goldwash');
   let introTL = null;
   window.__intro = () => introTL;
   const skipIntro = () => { if (introTL && introTL.isActive()) { introTL.progress(1); return true; } return false; };
 
-  // where the 3D envelope will sit on screen once we're standing in the lane
-  function envelopeTarget() {
-    const p = W.pieces().find(x => x.id === 'envelope');
-    if (!R) return { x: innerWidth * .3, y: innerHeight * .2, w: 90 };
-    R.setCamera(stops[1]);
-    const L = R.project(p.x - p.w / 2, p.y - p.h / 2, p.z), Rt = R.project(p.x + p.w / 2, p.y - p.h / 2, p.z), C2 = R.project(p.x, p.y - p.h / 2, p.z);
-    return { x: C2[0], y: C2[1], w: Rt[0] - L[0] };
-  }
-
   function openPresent(done) {
     state.opened = true;
-    const gift = $('.gift', cover), lid = $('.lidg', cover), flaps = $$('.flap', cover), top = $('.boxtop', cover), words = $('.bt-in', cover);
+    const gift = $('.gift', cover), lid = $('.lidg', cover), flaps = $$('.flap', cover), glowEl = $('.goldglow', cover), rays = $('.goldglow svg', cover);
     $('.h-cover', cover).classList.add('done');
     popStop('lane', 0);
-    const finish = () => { introTL = null; cover.hidden = true; GS && GS.set([gust, env2d], { opacity: 0 }); env.o = 1; Object.assign(cam, pick(stops[1])); done(); };
+    const finish = () => { introTL = null; cover.hidden = true; Object.assign(cam, pick(stops[1])); if (GS) GS.set(wash, { opacity: 0 }); done(); };
     if (reduce || !GS) { if (GS) GS.to(cover, { opacity: 0, duration: .5, onComplete: finish }); else finish(); return; }
-    env.o = 0;                                     // the 3D envelope waits until the flying one lands
-    const paths = $$('path', gust), lens = paths.map(p => { try { return p.getTotalLength() + 4; } catch (e) { return 900; } });
-    paths.forEach((p, i) => { p.style.strokeDasharray = lens[i]; p.style.strokeDashoffset = lens[i]; });
-    // where the envelope starts (centre of the box) and lands (its spot in the lane)
-    let F = null, T2 = null;
-    const pts = () => { if (!F) { const r = top.getBoundingClientRect(), ar = app.getBoundingClientRect(); F = { x: r.left + r.width / 2 - ar.left, y: r.top + r.height / 2 - ar.top, w: r.width }; T2 = envelopeTarget(); } return { F, T2 }; };
     introTL = GS.timeline({ onComplete: finish })
-      // untie, lift the lid, let the sides fall flat
+      // the bow unties and the lid lifts: light starts to leak out
       .to($$('.bowb .loopL, .bowb .loopR', cover), { scale: 0, rotation: i => i ? 40 : -40, duration: .45, ease: 'back.in(1.6)' })
       .to($('.bowb .tails', cover), { y: 30, opacity: 0, duration: .4 }, .15)
-      .to(lid, { y: '-=160', rotationZ: -18, rotationX: -25, opacity: 0, duration: .8, ease: 'power2.in' }, .35)
-      .to(flaps, { rotationX: -90, duration: .9, ease: 'bounce.out', stagger: .06 }, .75)
-      .to($$('.kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { opacity: 0, y: -10, duration: .5 }, 1.1)
-      // rise up and look straight down into the open box: the story's first line
-      .to(gift, { scale: 1.6, opacity: 0, duration: .7, ease: 'power2.in' }, 1.35)
-      .fromTo(top, { opacity: 0, scale: .55, rotation: -14 }, { opacity: 1, scale: 1, rotation: 0, duration: 1.1, ease: 'power3.out' }, 1.4)
-      .fromTo(words, { opacity: 0 }, { opacity: 1, duration: .8 }, 2.3)
-      // a gust of wind...
-      .set(gust, { opacity: 1 }, 5.0)
-      .to(paths, { strokeDashoffset: 0, duration: .7, stagger: .08, ease: 'power2.out' }, 5.0)
-      .to(gust, { opacity: 0, duration: .6 }, 5.9)
-      // ...blows the invitation out of the box, tumbling up and away...
-      .set(env2d, { xPercent: -50, yPercent: -50, x: () => pts().F.x, y: () => pts().F.y, width: () => pts().T2.w, scale: .5, rotation: 0, opacity: 1 }, 5.1)
-      .to(env2d, { x: () => pts().F.x - 50, y: () => pts().F.y - 110, rotation: -30, scale: .8, duration: .45, ease: 'power2.out' }, 5.1)
-      .to(env2d, { x: () => pts().F.x + 70, y: () => pts().F.y - 220, rotation: 24, scale: 1.1, duration: .55, ease: 'sine.inOut' }, 5.55)
-      .to(env2d, { x: () => (pts().F.x + pts().T2.x) / 2 - 40, y: () => Math.min(pts().F.y - 260, pts().T2.y + 50), rotation: -16, scale: 1.2, duration: .55, ease: 'sine.inOut' }, 6.1)
-      .to(env2d, { x: () => pts().T2.x, y: () => pts().T2.y, rotation: -6, scale: 1, duration: .8, ease: 'power2.inOut' }, 6.65)
-      // ...and we follow it down through the words into the lane
-      .to(top, { scale: 5, duration: 1.5, ease: 'power2.in' }, 5.6)
-      .to(top, { opacity: 0, duration: .7 }, 6.2)
-      .to(cover, { opacity: 0, duration: 1 }, 6.0)
-      .to(cam, { ...pick(stops[1]), duration: 2.1, ease: 'power2.inOut' }, 5.4)
-      // hand over to the envelope in the lane
-      .to(env, { o: 1, duration: .3 }, 7.4)
-      .to(env2d, { opacity: 0, duration: .3 }, 7.45);
+      .to(glowEl, { opacity: .9, scale: .6, duration: .6, ease: 'power1.out' }, .35)
+      .to(lid, { y: '-=170', rotationZ: -18, rotationX: -25, opacity: 0, duration: .8, ease: 'power2.in' }, .4)
+      // the sides fall open and gold light spills out
+      .to(flaps, { rotationX: -90, duration: .9, ease: 'bounce.out', stagger: .06 }, .8)
+      .to(glowEl, { opacity: 1, scale: 1.25, duration: 1, ease: 'power2.out' }, .85)
+      .to(rays, { rotation: 25, duration: 3, ease: 'none', transformOrigin: '50% 50%' }, .85)
+      .to($$('.kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { opacity: 0, y: -10, duration: .6 }, 1.1)
+      .to(flaps, { opacity: 0, duration: .9 }, 1.5)
+      // the camera moves into the glow...
+      .to(gift, { scale: 3.2, y: '-=10', duration: 1.6, ease: 'power2.in' }, 1.5)
+      .to(glowEl, { scale: 6, duration: 1.6, ease: 'power2.in' }, 1.5)
+      // ...the screen washes to gold...
+      .to(wash, { opacity: 1, duration: .8, ease: 'power1.in' }, 2.3)
+      .set(cover, { opacity: 0 }, 3.1)
+      .add(() => { Object.assign(cam, pick(stops[1])); }, 3.1)
+      // ...and the lane fades in
+      .to(wash, { opacity: 0, duration: 1.4, ease: 'power1.out' }, 3.3);
   }
   function resetPresent() {
     cover.hidden = false; state.opened = false;
     if (!GS) { cover.style.opacity = 1; return; }
     GS.set(cover, { opacity: 1 });
-    GS.set($$('.bowb .loopL, .bowb .loopR, .bowb .tails, .lidg, .flap, .gift, .boxtop, .bt-in, .kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { clearProps: 'all' });
-    GS.set([gust, env2d], { opacity: 0 });
+    GS.set($$('.bowb .loopL, .bowb .loopR, .bowb .tails, .lidg, .flap, .gift, .goldglow, .goldglow svg, .kicker, .cv-title, .cv-script, .cv-from, .gift-stage .shadow', cover), { clearProps: 'all' });
+    GS.set(wash, { opacity: 0 });
     $('.h-cover', cover).classList.remove('done');
   }
   function backToCover() {
@@ -302,7 +272,7 @@
     if (state.knocked) { then && then(); return; }
     busy = true;
     const hd = $('.h-door', overlayRoot); if (hd) hd.classList.add('done');
-    const opened = () => { state.knocked = true; updateUI(); if (then) then(); else { busy = false; btnNext.classList.add('pulse'); } };
+    const opened = () => { state.knocked = true; updateUI(); if (then) then(); else { busy = false; setTimeout(() => { if (stops[idx].id === 'door' && !busy) go(idx + 1); }, 250); } };
     if (reduce || !GS) { door.open = 1; opened(); return; }
     const shake = [{ shake: -5, duration: .05 }, { shake: 5, duration: .05 }, { shake: 0, duration: .06 }];
     GS.timeline({ onComplete: opened })
