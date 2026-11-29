@@ -42,7 +42,8 @@ Each reply is a small commit by you (e.g. `RSVP: Sue (coming)`). If the same nam
 
 - `noindex` is set, so search engines won't list it.
 - WhatsApp preview image: `assets/og-cover.jpg`. If the repo name or owner changes, update the `og:image` URL in `index.html`.
-- How it works: one continuous paper world (`js/world.js` lays it out, `js/art.js` draws it, `js/main.js` walks the camera through it). The cover is a present that falls open; the end is a card that closes over the table.
+- How it works: one continuous paper world. `js/art.js` draws each piece, `js/world.js` lays them out, `js/render.js` paints them once into images and draws the scene with WebGL (three.js), and `js/main.js` walks the camera through it. The gift tag and place card are live HTML laid over the scene at their stops. The cover is a present that falls open; the end is a card that closes over the table.
+- On the rare phone without WebGL, each stop shows its card flat on the page instead of the 3D walk.
 - Controls: a sideways swipe, one scroll/trackpad flick, arrow keys, or the buttons. The baubles at the top jump between chapters. "Just the details" works from every screen.
 - If the phone has **Reduce Motion** turned on, the walk becomes simple fades.
 - `design/` holds the style tile and the mockup board; it isn't linked from the invite.

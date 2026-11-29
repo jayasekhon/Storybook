@@ -1,13 +1,15 @@
 /* ============================================================
  * The world: one continuous paper diorama the camera walks through.
  * Units are "world px". y grows downwards, the ground is at y = G.
- * Camera looks down -z. Each plane is a flat illustrated card.
+ * The camera looks down -z. Each piece is a flat illustrated card that
+ * render.js paints once into an image and places in a WebGL scene.
  * ============================================================ */
 (function () {
   const C = window.INVITE, D = window.DRAW, E = C.event;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const G = 300;            // ground height
   const TABLE = 120;        // table-top height
+  const INK = '#8B1E1E', RED = '#C0262D', IVORY = '#FBF8F1', WASH = 'rgba(201,138,122,.55)';
 
   // camera stops: x, y, z, rx (look down), ry (look sideways)
   const stops = [
@@ -22,86 +24,104 @@
   const hint = (text, dir = 'down', cls = '') => `<div class="hint ${cls}" data-dir="${dir}"><span>${esc(text)}</span>
     <svg viewBox="0 0 60 50" aria-hidden="true"><path d="${dir === 'down' ? 'M10 4 C30 6 44 18 44 42 M36 34 L44 44 L52 34' : dir === 'up' ? 'M8 46 C26 44 42 30 44 8 M36 16 L44 6 L52 16' : dir === 'left' ? 'M56 10 C40 8 20 16 8 34 M6 22 L6 36 L20 38' : 'M4 10 C20 8 40 16 52 34 M54 22 L54 36 L40 38'}" fill="none" stroke="#C0262D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
 
-  const arm = (cls, text) => `<div class="arm ${cls}"><svg class="arm-w" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M7 0 L100 0 L100 30 L7 30 L0 15 Z"/></svg><svg class="arm-b" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M7 1 L99 1 L99 29 L7 29 L1 15 Z"/></svg><span>${esc(text)}</span></div>`;
-
-  // planes: id, x (centre), y (bottom), z, w, h, html; flags: ground (lies flat), pop (pops up on approach), stop (which stop it belongs to)
-  function planes() {
-    const P = [];
-    const add = p => P.push(p);
-    // ----- lane -----
-    add({ id: 'road', ground: true, x: 0, y: G, z: -2380, w: 820, h: 2900, html: D.road(820, 2900) });
-    [[-340, -560], [350, -760], [-360, -1020], [340, -1260], [-330, -1520], [350, -1760], [-340, -2010], [345, -2230],
-     [-720, -900], [720, -1300], [-740, -1700]].forEach(([x, z], i) =>
-      add({ id: 'hedge' + i, pop: true, stop: z > -1300 ? 'lane' : 'door', x, y: G, z, w: 300 + (i % 3) * 30, h: 120 + (i % 2) * 24, html: D.hedge(300 + (i % 3) * 30, 120 + (i % 2) * 24, i + 3) }));
-    add({ id: 'terraceL', x: -1650, y: G + 40, z: -2400, w: 1800, h: 1320, html: D.terrace(4) });
-    add({ id: 'terraceR', x: 1650, y: G + 40, z: -2400, w: 1800, h: 1320, html: D.terrace(7) });
-    [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, html: D.lamp() }));
-    add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, html: `<div class="post">${D.signpost()}</div>
-      ${arm('a1', E.dateLabel)}${arm('a2', E.timeLabel)}${arm('a3', E.location)}` });
-    add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, html: D.envelope() });
-    // ----- the house -----
-    add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, html: `${D.facade()}
-      <div class="door-leaf">${D.doorLeaf()}<div class="note"><b>${esc(C.dressCode.heading)}</b>${esc(C.dressCode.detail)}</div></div>
-      ${hint(C.scenes.door.action, 'up', 'h-door')}` });
-    add({ id: 'coat', pop: true, stop: 'tree', x: -150, y: G, z: -2560, w: 300, h: 600, html: D.coatStand() });
-    // ----- sitting room -----
-    add({ id: 'floor1', ground: true, x: 0, y: G, z: -3500, w: 2600, h: 1100, html: floor(2600, 1100, 4) });
-    add({ id: 'wall1', near: 1700, x: 0, y: G + 2, z: -3500, w: 2600, h: 1500, html: D.roomWall(2600, 1500, 3, 380) });
-    add({ id: 'fire', pop: true, stop: 'tree', x: 400, y: G, z: -3460, w: 450, h: 510, html: D.fireplace() });
-    add({ id: 'tree', pop: true, stop: 'tree', x: -300, y: G + 4, z: -3150, w: 480, h: 705, html: D.tree() });
-    add({ id: 'presents', pop: true, stop: 'tree', x: 90, y: G, z: -2980, w: 510, h: 270, html: D.presents() });
-    add({ id: 'tag', pop: true, stop: 'tree', x: -10, y: G - 60, z: -2940, w: 340, h: 250, html: `<svg class="string" viewBox="0 0 340 250" aria-hidden="true"><path d="M330 8 C300 40 260 30 236 70" fill="none" stroke="#C0262D" stroke-width="2"/></svg>
-      <button class="tag" type="button"><span class="face front"></span><span class="face back"></span></button>` });
-    // ----- dining room -----
-    add({ id: 'floor2', ground: true, x: 0, y: G, z: -4900, w: 2600, h: 1400, html: floor(2600, 1400, 8) });
-    add({ id: 'wall2', near: 2400, x: 0, y: G + 2, z: -4900, w: 2600, h: 1500, html: D.roomWall(2600, 1500, 9, 0) });
-    add({ id: 'garland', x: 0, y: -420, z: -4890, w: 1100, h: 134, html: D.garland(900) });
-    [[-420], [420]].forEach(([x], i) => add({ id: 'sconce' + i, x, y: -120, z: -4890, w: 84, h: 192, html: D.sconce(), glow: [42, 40] }));
-    [[-330, -4050], [330, -4050], [-330, -4420], [330, -4420], [0, -4760]].forEach(([x, z], i) =>
-      add({ id: 'chair' + i, pop: true, stop: 'table', x, y: G, z, w: 280, h: 440, html: D.chair() }));
-    add({ id: 'tabletop', ground: true, x: 0, y: TABLE, z: -4650, w: 500, h: 800, html: D.tableTop() });
-    add({ id: 'cloth', x: 0, y: G, z: -3850, w: 520, h: 186, html: cloth() });
-    add({ id: 'candelabra', pop: true, stop: 'table', x: 0, y: TABLE + 6, z: -4260, w: 390, h: 540, html: D.candelabra() });
-    add({ id: 'placecard', near: 1100, x: 0, y: TABLE + 4, z: -3830, w: 420, h: 380, html: window.RSVP.cardHTML() });
-    return P;
+  /* ---------- canvas helpers for words painted into the scene ---------- */
+  function wrapLines(ctx, text, maxW) {
+    const words = String(text).split(/\s+/), lines = []; let line = '';
+    words.forEach(w => { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); return lines;
+  }
+  // signpost arms: solid paper arrows with the date, time and place
+  function drawArms(ctx, q, w) {
+    const items = [[E.dateLabel, 110, -2], [E.timeLabel, 226, 1.5], [E.location, 336, -1]];
+    const right = (w - 70) * q;
+    ctx.font = `${38 * q}px "Special Elite", monospace`; ctx.textBaseline = 'middle';
+    items.forEach(([txt, top, rot]) => {
+      const tw = ctx.measureText(txt).width, aw = tw + 78 * q, ah = 86 * q, x = right - aw, y = top * q;
+      ctx.save(); ctx.translate(right, y + ah / 2); ctx.rotate(rot * Math.PI / 180); ctx.translate(-right, -(y + ah / 2));
+      const arrow = (dx, dy) => { ctx.beginPath(); ctx.moveTo(x + 22 * q + dx, y + dy); ctx.lineTo(right + dx, y + dy); ctx.lineTo(right + dx, y + ah + dy); ctx.lineTo(x + 22 * q + dx, y + ah + dy); ctx.lineTo(x + dx, y + ah / 2 + dy); ctx.closePath(); };
+      arrow(10 * q, 9 * q); ctx.fillStyle = WASH; ctx.fill();
+      arrow(0, 0); ctx.fillStyle = IVORY; ctx.fill(); ctx.lineWidth = 2.8 * q; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.fillStyle = INK; ctx.fillText(txt, x + 48 * q, y + ah / 2 + 2 * q);
+      ctx.restore();
+    });
+  }
+  // the note pinned to the door
+  function drawNote(ctx, q, w, h) {
+    const nx = w * .07 * q, ny = h * .33 * q, nw = w * .86 * q, pad = 20 * q;
+    ctx.save(); ctx.translate(nx + nw / 2, ny); ctx.rotate(-2 * Math.PI / 180); ctx.translate(-(nx + nw / 2), -ny);
+    ctx.font = `${44 * q}px "Gloock", serif`; const head = wrapLines(ctx, C.dressCode.heading, nw - pad * 2);
+    ctx.font = `${32 * q}px "Special Elite", monospace`; const body = wrapLines(ctx, C.dressCode.detail, nw - pad * 2);
+    const nh = pad * 1.3 + head.length * 46 * q + 10 * q + body.length * 39 * q + pad;
+    ctx.fillStyle = WASH; ctx.fillRect(nx + 9 * q, ny + 8 * q, nw, nh);
+    ctx.fillStyle = IVORY; ctx.fillRect(nx, ny, nw, nh); ctx.lineWidth = 2.5 * q; ctx.strokeStyle = INK; ctx.strokeRect(nx, ny, nw, nh);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; let y = ny + pad * 1.3;
+    ctx.font = `${44 * q}px "Gloock", serif`; ctx.fillStyle = RED; head.forEach(l => { ctx.fillText(l, nx + nw / 2, y); y += 46 * q; }); y += 10 * q;
+    ctx.font = `${32 * q}px "Special Elite", monospace`; ctx.fillStyle = INK; body.forEach(l => { ctx.fillText(l, nx + nw / 2, y); y += 39 * q; });
+    const g = ctx.createRadialGradient(nx + nw / 2 - 3 * q, ny - 3 * q, 1, nx + nw / 2, ny, 12 * q); g.addColorStop(0, '#F3D58E'); g.addColorStop(1, '#B98A2E');
+    ctx.beginPath(); ctx.arc(nx + nw / 2, ny, 12 * q, 0, 7); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2 * q; ctx.strokeStyle = '#7A5A1E'; ctx.stroke();
+    ctx.restore();
   }
   function floor(w, h, seed) {
     const R = D.rng(seed); let o = '';
     for (let x = 60; x < w; x += 120) o += `M${x} 0 L${x} ${h} `;
     for (let i = 0; i < 40; i++) { const x = 60 + Math.floor(R() * (w / 120)) * 120, y = R() * h; o += `M${x} ${Math.round(y)} l120 0 `; }
-    return `<svg class="ink ground" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path class="t" d="${o}" opacity=".7"/></svg>`;
+    return `<svg class="ink" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="t" d="${o}" opacity=".7"/></svg>`;
   }
   function cloth() {
     let d = 'M2 0 L2 150'; for (let i = 0; i < 8; i++) d += ` Q${32 + i * 65} 182 ${65 + i * 65} 150`;
-    return `<svg class="ink" viewBox="0 0 522 186" aria-hidden="true"><path class="paper" d="${d} L520 0 Z"/><path class="f" data-w="pale" d="${d} L520 0 Z"/><path class="t" d="M70 10 C74 60 66 110 72 150 M200 10 C196 70 204 110 198 162 M330 10 C334 60 326 110 332 156 M460 10 C456 70 464 110 458 152"/></svg>`;
+    return `<svg class="ink" viewBox="0 0 522 186"><path class="paper" d="${d} L520 0 Z"/><path class="f" data-w="pale" d="${d} L520 0 Z"/><path class="t" d="M70 10 C74 60 66 110 72 150 M200 10 C196 70 204 110 198 162 M330 10 C334 60 326 110 332 156 M460 10 C456 70 464 110 458 152"/></svg>`;
   }
 
-  /* build into a .world element; returns plane elements by id */
-  function build(worldEl, groundEl) {
-    const els = {};
-    planes().forEach(p => {
-      const el = document.createElement('div');
-      el.className = 'plane' + (p.ground ? ' ground' : '') + (p.pop ? ' pop' : '');
-      el.dataset.id = p.id; if (p.stop) el.dataset.stop = p.stop;
-      el.style.width = p.w + 'px'; el.style.height = p.h + 'px';
-      el.innerHTML = `<div class="pi">${p.html}</div>`;
-      if (p.ground) el.style.transform = `translate3d(${p.x - p.w / 2}px, ${p.y}px, ${p.z}px) rotateX(90deg)`;
-      else el.style.transform = `translate3d(${p.x - p.w / 2}px, ${p.y - p.h}px, ${p.z}px)`;
-      el._base = p;
-      if (p.glow) { const g = document.createElement('i'); g.className = 'halo'; g.style.left = p.glow[0] + 'px'; g.style.top = p.glow[1] + 'px'; el.firstChild.prepend(g); }
-      ((p.ground && groundEl) || worldEl).appendChild(el); els[p.id] = el;
+  /* ---------- the pieces ----------
+   * x = centre, y = bottom edge, z = depth, w/h = size.
+   * svg: artwork stretched over the piece (or layers: [{svg,x,y,w,h}]); draw: extra canvas painting.
+   * ground: lies flat. pop: folds up out of the ground as you approach (stop = which stop).
+   * overlay: live HTML laid exactly over the piece while you stand at that stop (for things you tap).
+   * q: image sharpness (pixels per world px). sw: line weight. */
+  function pieces() {
+    const P = [], add = p => P.push(p);
+    // lane
+    add({ id: 'road', ground: true, order: -3, x: 0, y: G, z: -2380, w: 820, h: 2900, q: .5, sw: 5, svg: D.road(820, 2900) });
+    [[-340, -560], [350, -760], [-360, -1020], [340, -1260], [-330, -1520], [350, -1760], [-340, -2010], [345, -2230],
+     [-720, -900], [720, -1300], [-740, -1700]].forEach(([x, z], i) => {
+      const w = 300 + (i % 3) * 30, h = 120 + (i % 2) * 24;
+      add({ id: 'hedge' + i, pop: true, stop: z > -1300 ? 'lane' : 'door', x, y: G, z, w, h, svg: D.hedge(w, h, i + 3) });
     });
-    // flame halos on the candelabra
-    if (els.candelabra) [[60, 50], [200, 50], [130, 10]].forEach(([x, y]) => { const g = document.createElement('i'); g.className = 'halo'; g.style.left = x * 1.5 + 'px'; g.style.top = y * 1.5 + 'px'; els.candelabra.firstChild.prepend(g); });
-    window.INK.process(worldEl); if (groundEl) window.INK.process(groundEl);
-    return els;
+    add({ id: 'terraceL', x: -1650, y: G + 40, z: -2400, w: 1800, h: 1320, q: .7, svg: D.terrace(4) });
+    add({ id: 'terraceR', x: 1650, y: G + 40, z: -2400, w: 1800, h: 1320, q: .7, svg: D.terrace(7) });
+    [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, svg: D.lamp() }));
+    add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, q: 1.6,
+      layers: [{ svg: D.signpost(), x: 450, y: 0, w: 80, h: 760 }], draw: drawArms });
+    add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, q: 1.5, svg: D.envelope() });
+    // the house
+    add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
+    add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawNote });
+    add({ id: 'hintDoor', overlay: hint(C.scenes.door.action, 'up', 'h-door'), at: 'door', x: 0, y: 290, z: -2390, w: 560, h: 120 });
+    add({ id: 'coat', pop: true, stop: 'tree', x: -150, y: G, z: -2560, w: 300, h: 600, svg: D.coatStand() });
+    // sitting room
+    add({ id: 'floor1', ground: true, order: -3, x: 0, y: G, z: -3500, w: 2600, h: 1100, q: .45, sw: 5, svg: floor(2600, 1100, 4) });
+    add({ id: 'wall1', x: 0, y: G + 2, z: -3500, w: 2600, h: 1500, q: .55, sw: 3.4, svg: D.roomWall(2600, 1500, 3, 380) });
+    add({ id: 'fire', pop: true, stop: 'tree', x: 400, y: G, z: -3460, w: 450, h: 510, svg: D.fireplace() });
+    add({ id: 'tree', pop: true, stop: 'tree', x: -300, y: G + 4, z: -3150, w: 480, h: 705, svg: D.tree() });
+    add({ id: 'presents', pop: true, stop: 'tree', x: 90, y: G, z: -2980, w: 510, h: 270, svg: D.presents() });
+    add({ id: 'tag', overlay: `<button class="tag" type="button"><span class="face front"></span></button>`, at: 'tree', x: -10, y: G - 40, z: -2940, w: 340, h: 330 });
+    // dining room
+    add({ id: 'floor2', ground: true, order: -3, x: 0, y: G, z: -4900, w: 2600, h: 1400, q: .45, sw: 5, svg: floor(2600, 1400, 8) });
+    add({ id: 'wall2', x: 0, y: G + 2, z: -4900, w: 2600, h: 1500, q: .55, sw: 3.4, svg: D.roomWall(2600, 1500, 9, 0) });
+    add({ id: 'garland', x: 0, y: -420, z: -4890, w: 1100, h: 134, svg: D.garland(900) });
+    [-420, 420].forEach((x, i) => add({ id: 'sconce' + i, x, y: -120, z: -4890, w: 84, h: 192, svg: D.sconce() }));
+    [[-330, -4050], [330, -4050], [-330, -4420], [330, -4420], [0, -4760]].forEach(([x, z], i) =>
+      add({ id: 'chair' + i, pop: true, stop: 'table', x, y: G, z, w: 280, h: 440, svg: D.chair() }));
+    add({ id: 'tabletop', ground: true, order: -1, x: 0, y: TABLE, z: -4650, w: 500, h: 800, q: .8, svg: D.tableTop() });
+    add({ id: 'cloth', x: 0, y: G, z: -3850, w: 520, h: 186, svg: cloth() });
+    add({ id: 'candelabra', pop: true, stop: 'table', x: 0, y: TABLE + 6, z: -4260, w: 390, h: 540, svg: D.candelabra() });
+    add({ id: 'placecard', overlay: window.RSVP.cardHTML(), at: 'table', x: 0, y: TABLE + 4, z: -3830, w: 420, h: 380 });
+    return P;
   }
+  // soft candle glows (x, y centre, z, radius)
+  const halos = [[-105, -330, -4250, 150], [105, -330, -4250, 150], [0, -390, -4250, 160], [-420, -270, -4880, 120], [420, -270, -4880, 120]];
 
-  /* camera: returns CSS transforms for cam (rotation) and world (translation) */
-  const camCSS = (c, s) => `scale3d(${s},${s},${s}) rotateX(${c.rx || 0}deg) rotateY(${c.ry || 0}deg)`;
-  const worldCSS = c => `translate3d(${-c.x}px, ${-c.y}px, ${-c.z}px)`;
-
-  /* ----- cover + end cards (2D, they swing open/closed like a card) ----- */
+  /* ----- cover + end cards (flat, they swing open/closed like a card) ----- */
   function coverCard() {
     const face = (cls, lid) => `<div class="face ${cls}"><div class="flap"><div class="out">${D.wrap(lid)}</div><div class="in"></div></div></div>`;
     return `<div class="card cover-card"><div class="card-in">
@@ -139,8 +159,5 @@
     </div></div>`;
   }
 
-  /* hide flat cards that have slipped behind the camera */
-  function cull(els, c) { for (const id in els) { const el = els[id], b = el._base; const dz0 = b.z - c.z; if (b.ground) { const v = dz0 > -20 ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; continue; } const dz = b.z - c.z; const v = dz > -20 || dz < -(b.near || 3300) ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; } }
-
-  window.WORLD = { stops, build, cull, camCSS, worldCSS, coverCard, endCard, hint, G };
+  window.WORLD = { stops, pieces, halos, coverCard, endCard, hint, G, TABLE };
 })();

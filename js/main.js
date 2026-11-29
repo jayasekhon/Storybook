@@ -14,8 +14,11 @@
 
   /* ---------- build ---------- */
   const app = $('#app');
-  const els = W.build($('.world.main'), $('.world.under'));
-  const cams = $$('.cam'), worlds = $$('.world'), stages = $$('.stage');
+  const canvas = $('#gl'), overlayRoot = $('.overlays');
+  let R = null;                         // the WebGL world, once painted
+  const noGL = !window.RENDER.webglOK();
+  if (noGL) root.classList.add('nogl');
+  const ready = noGL ? Promise.resolve(null) : window.RENDER.create(canvas, overlayRoot).then(r => { R = r; onReady(); return r; }).catch(e => { console.error(e); root.classList.add('nogl'); return null; });
   const cards = $('.cards');
   cards.innerHTML = W.coverCard() + W.endCard();
   window.INK.process(cards);
@@ -28,36 +31,66 @@
 
   /* ---------- camera ---------- */
   const cam = { ...stops[0] }, bob = { y: 0 };
-  let scale = 1;
+  const ENV0 = W.pieces().find(p => p.id === 'envelope');
+  const env = { x: ENV0.x, y: ENV0.y, z: ENV0.z, o: 1 }, door = { open: 0, shake: 0 }, glow = { o: 0 };
+  let scale = 1, settledAt = 'cover', envT = 0;
   function resize() {
     scale = Math.min(innerWidth / 420, innerHeight / 780);
-    stages.forEach(s => s.style.perspective = (800 * scale) + 'px');
     app.style.setProperty('--s', scale);
-    render();
-  }
-  function render() {
-    const c = { x: cam.x, y: cam.y + bob.y, z: cam.z, rx: cam.rx, ry: cam.ry };
-    const ct = W.camCSS(c, scale), wt = W.worldCSS(c);
-    cams.forEach(e => e.style.transform = ct);
-    worlds.forEach(e => e.style.transform = wt);
-    W.cull(els, c);
+    root.style.setProperty('--ns', Math.min(.8, (innerWidth - 36) / 440));
+    if (R) R.resize(innerWidth, innerHeight);
   }
   addEventListener('resize', resize);
-
-  /* place a plane at a world position (for the envelope guide) */
-  function placePlane(el, x, y, z) { const b = el._base; el.style.transform = `translate3d(${x - b.w / 2}px, ${y - b.h}px, ${z}px)`; }
-  const env = { x: els.envelope._base.x, y: els.envelope._base.y, z: els.envelope._base.z, o: 1 };
-  const envRender = () => { placePlane(els.envelope, env.x, env.y, env.z); els.envelope.style.opacity = env.o; };
+  // draw one frame: camera, props, envelope, door, live overlays
+  function frame() {
+    if (!R) return;
+    R.setCamera({ x: cam.x, y: cam.y + bob.y, z: cam.z, rx: cam.rx, ry: cam.ry });
+    for (const id in R.nodes) {
+      const n = R.nodes[id], p = n.userData && n.userData.p; if (!p) continue;
+      if (p.pop) n.rotation.x = -Math.PI / 2 * (1 - n.userData.pop);
+      // anything standing up that we've walked past is put away (as the pop-up book turns its page)
+      if (!p.ground && id !== 'envelope') n.visible = p.z - cam.z < -20;
+    }
+    const e = R.nodes.envelope; envT += .016;
+    e.position.set(env.x, -(env.y + (reduce ? 0 : Math.sin(envT * 2) * 8)), env.z); e.rotation.z = reduce ? 0 : Math.sin(envT * 2) * .05;
+    e.userData.mesh.material.opacity = env.o; e.visible = env.o > .01;
+    R.nodes.door.rotation.y = door.open * 82 * Math.PI / 180; R.nodes.door.position.x = -200 + door.shake;
+    R.halos.forEach(h => h.material.opacity = glow.o);
+    R.placeOverlays(busy ? null : settledAt);
+    R.draw();
+  }
+  if (GS) GS.ticker.add(frame); else (function loop() { frame(); requestAnimationFrame(loop); })();
+  const render = () => {};
 
   /* ---------- pop-up props ---------- */
   const popped = new Set();
   function popStop(id, delay = 0) {
     if (popped.has(id)) return; popped.add(id);
-    const items = $$(`.plane.pop[data-stop="${id}"] > .pi`);
-    if (reduce || !GS) { items.forEach(p => p.style.transform = ''); return; }
-    GS.to(items, { rotationX: 0, duration: .9, ease: 'back.out(1.5)', stagger: .07, delay });
+    if (!R) return;
+    const items = Object.values(R.nodes).filter(n => n.userData && n.userData.p && n.userData.p.pop && n.userData.p.stop === id).map(n => n.userData);
+    if (reduce || !GS) { items.forEach(u => u.pop = 1); return; }
+    GS.to(items, { pop: 1, duration: .9, ease: 'back.out(1.5)', stagger: .07, delay });
   }
-  if (GS && !reduce) GS.set($$('.plane.pop > .pi'), { rotationX: 90 });
+  function buildFlatFallback() {
+    W.pieces().filter(p => p.overlay).forEach(p => {
+      const el = document.createElement('div'); el.className = 'ov'; el.dataset.id = p.id; el.dataset.at = p.at;
+      el.style.width = p.w + 'px'; el.style.height = p.h + 'px'; el.innerHTML = p.overlay; overlayRoot.appendChild(el);
+    });
+    window.INK.process(overlayRoot); wireOverlays();
+  }
+  function flatUpdate() {
+    if (!root.classList.contains('nogl')) return;
+    const at = stops[idx].id;
+    $$('.ov', overlayRoot).forEach(el => el.classList.toggle('on', el.dataset.at === at && !(el.dataset.id === 'hintDoor')));
+    const f = $('.nogl-fact'), E = C.event;
+    const html = at === 'lane' ? `<b>${esc(E.dateLabel)}</b>${esc(E.timeLabel)} &middot; ${esc(E.location)}` : at === 'door' ? `<b>${esc(C.dressCode.heading)}</b>${esc(C.dressCode.detail)}` : '';
+    f.innerHTML = html; f.classList.toggle('on', !!html);
+  }
+  function onReady() {
+    resize();
+    Object.values(R.nodes).forEach(n => { if (n.userData && n.userData.p && n.userData.p.pop) n.userData.pop = (reduce || popped.has(n.userData.p.stop)) ? 1 : 0; });
+    wireOverlays();
+  }
 
   /* ---------- chrome ---------- */
   const tints = { cover: 0, lane: 0, door: .12, tree: .22, table: .38, end: .4 };
@@ -86,10 +119,11 @@
     btnNext.hidden = stops[idx].id === 'end';
     btnNext.querySelector('.lbl').textContent = nextLabel();
     btnNext.classList.remove('pulse');
-    $('.h-door', els.facade).classList.toggle('done', !(stops[idx].id === 'door' && !state.knocked));
+    const hd = $('.h-door', overlayRoot); if (hd) hd.classList.toggle('done', state.knocked);
     $$('.sky').forEach(sk => { const on = sk.dataset.light === stops[idx].tint; GS ? GS.to(sk, { opacity: on ? 1 : 0, duration: 1.4 }) : sk.style.opacity = on ? 1 : 0; });
     GS ? GS.to('.dusk', { opacity: tints[stops[idx].tint], duration: 1.6 }) : $('.dusk').style.opacity = tints[stops[idx].tint];
-    $('#main').setAttribute('aria-label', stops[idx].label);
+    canvas.setAttribute('aria-label', stops[idx].label);
+    flatUpdate();
     const out = idx <= 2; GS ? GS.to(skyArt, { opacity: out ? 1 : 0, duration: 1 }) : skyArt.style.opacity = out ? 1 : 0;
   }
 
@@ -100,10 +134,10 @@
     const path = []; const step = n > from ? 1 : -1;
     for (let k = from + step; step > 0 ? k <= n : k >= n; k += step) path.push(k);
     if (reduce || !GS) {
-      fadeCut(() => { Object.assign(cam, pick(stops[n])); path.forEach(k => popStop(stops[k].id)); syncEnvelope(n, true); render(); }, done);
+      fadeCut(() => { Object.assign(cam, pick(stops[n])); path.forEach(k => popStop(stops[k].id)); syncEnvelope(n, true); }, done);
       return;
     }
-    const tl = GS.timeline({ onUpdate: render, onComplete: () => { stopBob(); render(); done && done(); } });
+    const tl = GS.timeline({ onComplete: () => { stopBob(); done && done(); } });
     startBob();
     let t = 0;
     path.forEach((k, j) => {
@@ -121,17 +155,14 @@
   }
   const pick = s => ({ x: s.x, y: s.y, z: s.z, rx: s.rx, ry: s.ry });
   function startBob() { if (reduce || !GS) return; bobTween = GS.to(bob, { y: -6, duration: .42, yoyo: true, repeat: -1, ease: 'sine.inOut' }); }
-  function stopBob() { if (bobTween) { bobTween.kill(); bobTween = null; } GS && GS.to(bob, { y: 0, duration: .3, onUpdate: render }); }
+  function stopBob() { if (bobTween) { bobTween.kill(); bobTween = null; } GS && GS.to(bob, { y: 0, duration: .3 }); }
 
   // the little envelope flies ahead of you, then slips into the letterbox
   function syncEnvelope(n, instant) {
-    const b = els.envelope._base;
-    const target = n <= 1 ? { x: b.x, y: b.y, z: b.z, o: 1 } : { x: 0, y: 60, z: -2398, o: 0 };
-    if (envBob) n <= 1 ? envBob.play() : envBob.pause();
-    if (instant || reduce || !GS) { Object.assign(env, target); envRender(); return; }
-    GS.to(env, { ...target, duration: n === 2 ? 2.6 : 1.2, ease: 'power1.inOut', onUpdate: envRender });
+    const target = n <= 1 ? { x: ENV0.x, y: ENV0.y, z: ENV0.z, o: 1 } : { x: 0, y: 60, z: -2398, o: 0 };
+    if (instant || reduce || !GS) { Object.assign(env, target); return; }
+    GS.to(env, { ...target, duration: n === 2 ? 2.6 : 1.2, ease: 'power1.inOut' });
   }
-  const envBob = GS && !reduce ? GS.to(els.envelope.querySelector('.pi'), { y: -10, rotation: 4, duration: 1.6, yoyo: true, repeat: -1, ease: 'sine.inOut' }) : null;
 
   function fadeCut(mid, done) {
     const veil = $('.fadeveil');
@@ -144,10 +175,11 @@
     if (busy || n === idx || n < 0 || n >= stops.length) return;
     if (!sheet.hidden) return;
     busy = true;
+    if (!R && !noGL && !root.classList.contains('nogl')) { ready.then(() => { busy = false; go(n); }); return; }
     const target = n;
     const proceed = () => {
       const from = idx;
-      if (from === 0 && !state.opened) return openPresent(() => { idx = 1; updateUI(); walkOn(); });
+      if (from === 0 && !state.opened) return openPresent(() => { idx = 1; settledAt = 'lane'; updateUI(); walkOn(); });
       walkOn();
     };
     const walkOn = () => {
@@ -157,7 +189,7 @@
       // leaving the end card
       if (stops[idx].id === 'end') return closeEnd(() => { idx = 4; updateUI(); walkOn(); });
       if (target === 0) return backToCover();
-      const finish = () => { idx = target; updateUI(); arrive(); if (stops[target].id === 'end') showEnd(); else busy = false; };
+      const finish = () => { idx = target; settledAt = stops[target].id; updateUI(); arrive(); if (stops[target].id === 'end') showEnd(); else busy = false; };
       walkTo(target, finish);
       idx = target; updateUI();
     };
@@ -173,7 +205,6 @@
 
   function arrive() {
     const id = stops[idx].id;
-    if (id === 'lane' && GS && !reduce) GS.fromTo($$('.arm', els.signpost), { rotationY: 70, opacity: 0 }, { rotationY: 0, opacity: 1, duration: .7, stagger: .18, ease: 'back.out(1.6)', overwrite: true });
     if (id === 'tree') { setupTag(); }
     if (id === 'table') lightCandles();
   }
@@ -192,7 +223,7 @@
       .to(flaps, { rotationX: -90, duration: .9, ease: 'bounce.out', stagger: .06 }, .75)
       .to($$('.kicker, .cv-title, .cv-script, .cv-from, .cv-when', cover), { opacity: 0, y: -10, duration: .5 }, 1.1)
       .to(cover, { opacity: 0, duration: .8 }, 1.5)
-      .to(cam, { ...pick(stops[1]), duration: 2.4, ease: 'power2.inOut', onUpdate: render }, 1.2)
+      .to(cam, { ...pick(stops[1]), duration: 2.4, ease: 'power2.inOut' }, 1.2)
       .set(cam, { ...pick(stops[1]) }, '>');
   }
   function resetPresent() {
@@ -204,7 +235,7 @@
   }
   function backToCover() {
     fadeCut(() => {
-      resetPresent(); idx = 0; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); render(); updateUI();
+      resetPresent(); idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
     }, () => { busy = false; });
   }
 
@@ -212,72 +243,67 @@
   function knock(then, auto) {
     if (state.knocked) { then && then(); return; }
     busy = true;
-    const leaf = $('.door-leaf', els.facade);
-    $('.h-door', els.facade).classList.add('done');
+    const hd = $('.h-door', overlayRoot); if (hd) hd.classList.add('done');
     const opened = () => { state.knocked = true; updateUI(); if (then) then(); else { busy = false; btnNext.classList.add('pulse'); } };
-    if (reduce || !GS) { if (GS) GS.set(leaf, { rotationY: 82 }); else leaf.style.transform = 'rotateY(82deg)'; opened(); return; }
-    const shake = [{ x: -4, duration: .05 }, { x: 4, duration: .05 }, { x: 0, duration: .06 }];
+    if (reduce || !GS) { door.open = 1; opened(); return; }
+    const shake = [{ shake: -5, duration: .05 }, { shake: 5, duration: .05 }, { shake: 0, duration: .06 }];
     GS.timeline({ onComplete: opened })
-      .to(leaf, { keyframes: shake, ease: 'none' })
-      .to(leaf, { keyframes: shake, ease: 'none' }, auto ? .2 : .35)
-      .to(leaf, { rotationY: 82, duration: auto ? .9 : 1.3, ease: 'power2.inOut' }, auto ? .4 : .75);
+      .to(door, { keyframes: shake, ease: 'none' })
+      .to(door, { keyframes: shake, ease: 'none' }, auto ? .2 : .35)
+      .to(door, { open: 1, duration: auto ? .9 : 1.3, ease: 'power2.inOut' }, auto ? .4 : .75);
   }
 
-  /* ---------- the tag ---------- */
-  const tagEl = $('.tag', els.tag);
+  /* ---------- the tag, the place card (live HTML over the world) ---------- */
   const faces = {
     cover: `<span class="t-s">${esc(C.scenes.tree.tagFront)}</span><span class="t-hint">${esc(C.scenes.tree.tagHint)}</span>`,
     gifts: `<span class="t-h">${esc(C.gifts.heading)}</span><span class="t-b">${esc(C.gifts.detail)} ${esc(C.gifts.game)}</span><span class="t-hint">tap for the rules</span>`,
     rules: `<span class="t-h">Wicked Santa</span><span class="t-b">${esc(C.gifts.rules)}</span><span class="t-hint">tap to turn back</span>`
   };
-  const tag = { face: 0, rot: 0, set: false };
-  function setupTag() {
-    if (tag.set) return; tag.set = true;
-    $('.front', tagEl).innerHTML = faces.cover; $('.back', tagEl).innerHTML = faces.gifts;
-    $('.back', tagEl).setAttribute('aria-hidden', 'true');
+  const tag = { face: 0 };
+  let wired = false;
+  function wireOverlays() {
+    if (wired) return; wired = true;
+    // the gift tag turns over: squeeze flat, swap the words, open back out
+    const tagEl = $('.tag', overlayRoot), f = $('.front', tagEl);
+    f.innerHTML = faces.cover;
+    let turning = false;
+    tagEl.addEventListener('click', () => {
+      if (turning) return;
+      tag.face++;
+      const content = tag.face % 2 ? faces.gifts : faces.rules;
+      if (reduce || !GS) { f.innerHTML = content; return; }
+      turning = true;
+      GS.timeline({ onComplete: () => { turning = false; } })
+        .to(tagEl, { scaleX: 0, duration: .22, ease: 'power2.in' })
+        .add(() => { f.innerHTML = content; })
+        .to(tagEl, { scaleX: 1, duration: .32, ease: 'back.out(1.6)' });
+    });
+    // RSVP on the place card
+    const pc = $('.placecard', overlayRoot);
+    window.RSVP.wire(pc, sheet, {
+      sheet(open) { app.classList.toggle('sheet-open', open); },
+      writeName(veil, seal, cb) {
+        if (!GS || reduce) { seal.style.opacity = 1; cb(); return; }
+        GS.timeline({ onComplete: cb })
+          .fromTo(veil, { scaleX: 1 }, { scaleX: 0, duration: 1.3, ease: 'power1.inOut' })
+          .fromTo(seal, { scale: 2, rotation: -25, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: .4, ease: 'back.out(2)' }, '+=.15');
+      },
+      done() { fillEnd(); btnNext.classList.add('pulse'); }
+    });
+    const r = window.RSVP.store.get();
+    if (r && r.attending) { $('.nm', pc).textContent = r.name; $('.seal', pc).style.opacity = 1; }
+    // tap the door to knock
+    const hd = $('.ov[data-id=hintDoor]', overlayRoot); if (hd) { hd.style.pointerEvents = 'auto'; hd.addEventListener('click', () => { if (stops[idx].id === 'door') knock(); }); }
   }
-  setupTag(); tag.set = false;
-  // the tag turns over: squeeze flat, swap the words, open back out (2D only, so no browser can lose it)
-  let turning = false;
-  tagEl.addEventListener('click', () => {
-    if (turning) return;
-    tag.face++;
-    const content = tag.face % 2 ? faces.gifts : faces.rules, f = $('.front', tagEl);
-    if (reduce || !GS) { f.innerHTML = content; return; }
-    turning = true;
-    GS.timeline({ onComplete: () => { turning = false; } })
-      .to(tagEl, { scaleX: 0, duration: .22, ease: 'power2.in' })
-      .add(() => { f.innerHTML = content; })
-      .to(tagEl, { scaleX: 1, duration: .32, ease: 'back.out(1.6)' });
-  });
+  function setupTag() {}
 
   /* ---------- candles ---------- */
   let lit = false;
   function lightCandles() {
     if (lit) return; lit = true;
-    const flames = $$('.flame', els.candelabra).concat($$('.flame', els.sconce0), $$('.flame', els.sconce1));
-    const halos = $$('.halo', els.candelabra).concat($$('.halo', els.sconce0), $$('.halo', els.sconce1));
-    if (reduce || !GS) return;
-    GS.fromTo(flames, { scale: 0 }, { scale: 1, duration: .45, stagger: .3, ease: 'back.out(3)' });
-    GS.fromTo(halos, { opacity: 0 }, { opacity: 1, duration: .8, stagger: .3 });
+    if (reduce || !GS) { glow.o = 1; return; }
+    GS.to(glow, { o: 1, duration: 1.6, delay: .3 });
   }
-  if (GS && !reduce) { GS.set($$('.flame', els.candelabra), { scale: 0 }); GS.set($$('.halo', els.candelabra), { opacity: 0 }); }
-
-  /* ---------- RSVP ---------- */
-  window.RSVP.wire($('.placecard', els.placecard), sheet, {
-    sheet(open) { app.classList.toggle('sheet-open', open); },
-    writeName(veil, seal, cb) {
-      if (!GS || reduce) { seal.style.opacity = 1; cb(); return; }
-      GS.timeline({ onComplete: cb })
-        .fromTo(veil, { scaleX: 1 }, { scaleX: 0, duration: 1.3, ease: 'power1.inOut' })
-        .fromTo(seal, { scale: 2, rotation: -25, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: .4, ease: 'back.out(2)' }, '+=.15');
-    },
-    done() { fillEnd(); btnNext.classList.add('pulse'); }
-  });
-  (function restore() {
-    const r = window.RSVP.store.get(); if (!r || !r.attending) return;
-    const pc = $('.placecard', els.placecard); $('.nm', pc).textContent = r.name; $('.seal', pc).style.opacity = 1;
-  })();
 
   /* ---------- the end card ---------- */
   function fillEnd() {
@@ -296,7 +322,7 @@
   $('.again', endc).addEventListener('click', () => {
     if (busy) return; busy = true;
     fadeCut(() => {
-      endc.hidden = true; resetPresent(); idx = 0; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); render(); updateUI();
+      endc.hidden = true; resetPresent(); idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
     }, () => { busy = false; });
   });
 
@@ -331,8 +357,7 @@
   btnNext.addEventListener('click', next);
   btnBack.addEventListener('click', back);
   $('.gift-stage', cover).addEventListener('click', () => { if (idx === 0) go(1); });
-  $('.door-leaf', els.facade).addEventListener('click', () => { if (stops[idx].id === 'door') knock(); });
-  $('.door-leaf', els.facade).style.pointerEvents = 'auto';
+  canvas.addEventListener('click', () => { if (!busy && stops[idx].id === 'door' && !state.knocked) knock(); });
 
   let wAcc = 0, wQuiet = null, wFired = false;
   addEventListener('wheel', e => {
@@ -357,7 +382,9 @@
   });
 
   /* ---------- start ---------- */
-  resize(); envRender(); updateUI();
+  if (noGL) buildFlatFallback();
+  ready.then(r => { if (!r && !noGL) { buildFlatFallback(); flatUpdate(); } });
+  resize(); updateUI();
   if (location.hash === '#details') openSummary();
   window.__story = { go, next, get idx() { return idx; }, get busy() { return busy; }, cam, state };
 })();

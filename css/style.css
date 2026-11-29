@@ -25,17 +25,18 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .sky[data-light=table],.sky[data-light=end]{background:radial-gradient(ellipse at 50% 40%,#F4E4CC 0,#EAD9C2 70%,#E0CCB2 100%)}
 .dusk{position:absolute;inset:0;pointer-events:none;z-index:50;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(120,60,35,0) 0,rgba(120,60,35,.32) 100%);transform:translateZ(0)}
 
-/* ---------- 3D world ---------- */
-.stage{position:absolute;inset:0;overflow:hidden;perspective:800px;perspective-origin:50% 50%;z-index:1;isolation:isolate}
-.stage.under{z-index:0}
-.cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
-.world{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-.plane{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;pointer-events:none;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.plane.ground{transform-origin:50% 0}
-.pi{position:absolute;inset:0;transform-origin:50% 100%}
-.pi>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plane button,.plane .placecard,.plane .tag{pointer-events:auto}
-
+/* ---------- the world (WebGL canvas) + live overlays ---------- */
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:manipulation}
+.overlays{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.ov{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.ov.on{opacity:1;visibility:visible;transition:opacity .5s}
+.ov.on button,.ov.on .placecard{pointer-events:auto}
+.ov[data-id=hintDoor]{display:flex;align-items:center;justify-content:center}
+.ov .h-door{position:static;transform:none}
+.nogl-fact{display:none}
+.nogl .ov{left:50%;top:50%;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--ns,.8)) !important}
+.nogl .nogl-fact.on{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(86vw,380px);background:var(--ivory);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(201,138,122,.6);padding:22px;text-align:center;font:400 20px/1.4 "Special Elite",monospace;color:var(--ink)}
+.nogl .nogl-fact b{display:block;font:400 28px/1.1 "Gloock",serif;color:var(--red);margin-bottom:8px}
 /* ink */
 .ink path,.ink line,.ink ellipse,.ink circle,.ink rect,.ink polyline,.ink polygon{fill:none;stroke:var(--ink);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .ink .t,.ink .t *{stroke-width:calc(var(--sw) * .6)}
@@ -80,7 +81,7 @@ button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:t
 .hint svg{width:80px;height:66px;flex:none;filter:drop-shadow(0 0 6px rgba(251,248,241,.95))}
 .hint.done{display:none}
 @keyframes bob{50%{transform:translateY(-8px)}}
-.h-door{left:50%;top:83%;transform:translateX(-50%)}.h-door{animation:none}
+
 .h-tag{left:60px;top:-74px}
 .h-tag span{font-size:62px}
 
@@ -212,10 +213,9 @@ dialog[open]{display:flex;align-items:center;justify-content:center}
 .reduce .hint,.reduce .halo{animation:none}
 
 /* engine bits */
-.pi{transform-style:preserve-3d}
 .fadeveil{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none;z-index:58}
 .gift-stage{cursor:pointer}
-.door-leaf{cursor:pointer}
+
 .ctl.pulse{animation:nudge 1.4s ease-in-out 3}
 @keyframes nudge{50%{transform:translateY(-3px)}}
 .og .controls,.og .baubles{display:none}

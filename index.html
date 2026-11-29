@@ -27,9 +27,10 @@
   <div class="sky" data-light="tree"></div><div class="sky" data-light="table"></div><div class="sky" data-light="end"></div>
 
   <div class="skyclip" aria-hidden="true"><div class="skyart"></div></div>
-  <!-- the world: floors underneath, everything that stands up on top -->
-  <div class="stage under" aria-hidden="true"><div class="cam"><div class="world under"></div></div></div>
-  <main class="stage" id="main" aria-live="polite"><div class="cam"><div class="world main"></div></div></main>
+  <!-- the world, drawn with WebGL; live HTML (tag, place card, prompts) sits on top -->
+  <canvas id="gl" role="img" aria-label="The cover"></canvas>
+  <div class="overlays"></div>
+  <div class="nogl-fact" aria-live="polite"></div>
   <div class="dusk"></div>
   <div class="fadeveil"></div>
   <div class="cards"></div>
@@ -64,9 +65,11 @@
 
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/art.js"></script>
 <script src="js/rsvp.js"></script>
 <script src="js/world.js"></script>
+<script src="js/render.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
