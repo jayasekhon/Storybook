@@ -242,7 +242,7 @@
     state.knocked = false; door.open = 0; door.shake = 0;
     const hd = $('.h-door', overlayRoot); if (hd) hd.classList.remove('done');
     tag.face = 0; const f = $('.tag .front', overlayRoot); if (f) f.innerHTML = faces.gifts;
-    lit = false; glow.o = 0;
+    lit = false; glow.o = 0; state.replied = false;
     const pc = $('.placecard', overlayRoot); if (pc) window.RSVP.reset(pc);
     idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
   }
@@ -296,8 +296,15 @@
           .fromTo(veil, { scaleX: 1 }, { scaleX: 0, duration: 1.3, ease: 'power1.inOut' })
           .fromTo(seal, { scale: 2, rotation: -25, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: .4, ease: 'back.out(2)' }, '+=.15');
       },
-      done() { fillEnd(); btnNext.classList.add('pulse'); }
+      done() {
+        fillEnd(); btnNext.classList.add('pulse'); state.replied = true;
+        if (stops[idx].id === 'table') {
+          const face = { x: 0, y: -110, z: -3570, rx: -4, ry: 0 };
+          if (reduce || !GS) Object.assign(cam, face); else GS.to(cam, { ...face, duration: 1.6, ease: 'power2.inOut', delay: .6 });
+        }
+      }
     });
+    pc.addEventListener('click', e => { if (state.replied && !busy && !e.target.closest('button')) next(); });
     const r = window.RSVP.store.get();
     if (r && r.attending) { $('.nm', pc).textContent = r.name; $('.seal', pc).style.opacity = 1; }
     // tap the door to knock
@@ -368,7 +375,7 @@
     if (busy || dlg.open || !sheet.hidden) return;
     const id = stops[idx].id;
     if (id === 'door' && !state.knocked) knock();
-    else if (id === 'lane' || id === 'door' || id === 'tree') next();
+    else if (id === 'lane' || id === 'door' || id === 'tree' || (id === 'table' && state.replied)) next();
   });
 
   let wAcc = 0, wQuiet = null, wFired = false;

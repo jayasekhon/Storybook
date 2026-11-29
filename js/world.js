@@ -99,7 +99,6 @@
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
     add({ id: 'door', hinge: true, x: 0, y: G, z: -2398, w: 400, h: 720, q: 1.4, svg: D.doorLeaf(), draw: drawNote });
     add({ id: 'hintDoor', overlay: hint(C.scenes.door.action, 'up', 'h-door'), at: 'door', x: 0, y: 290, z: -2390, w: 560, h: 120 });
-    add({ id: 'coat', pop: true, stop: 'tree', x: -150, y: G, z: -2560, w: 300, h: 600, svg: D.coatStand() });
     // sitting room
     add({ id: 'floor1', ground: true, order: -3, x: 0, y: G, z: -3500, w: 2600, h: 1100, q: .45, sw: 5, svg: floor(2600, 1100, 4) });
     add({ id: 'wall1', x: 0, y: G + 2, z: -3500, w: 2600, h: 1500, q: .55, sw: 3.4, svg: D.roomWall(2600, 1500, 3, 380) });
