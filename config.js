@@ -28,7 +28,7 @@ window.INVITE = {
 
   gifts: {
     heading: "Gifts: £15",
-    detail: "Everyone brings one wrapped, unlabelled gift.",
+    detail: "Bring one wrapped, unlabelled gift.",
     game: "We'll be playing Wicked Santa.",
     rules: "Gifts can be stolen, so wrap it well and don't get too attached."
   },
@@ -61,7 +61,8 @@ window.INVITE = {
     cover: {
       kicker: "An invitation for you",
       flourish: "a Christmas story",
-      action: "Untie the ribbon"
+      action: "Open the present",
+      hint: "tap the bow"
     },
     lane: {
       flourish: "Chapter One",
@@ -96,7 +97,9 @@ window.INVITE = {
       noneLine: "there is a seat at our table for you.",
       signoff: "See you at the table, Santa",
       calendar: "Add to calendar",
-      again: "Read it again"
+      again: "Start again",
+      // the slimmed-down details on the final card (one line each)
+      details: ["Nottingham · 3pm", "Dress code: Santa or Mrs Claus", "Gifts: x1 £15 present (could be for anyone)"]
     }
   },
 

@@ -1,10 +1,7 @@
 /* ============ A Seat at Our Table ============ */
 :root{
-  --paper:#F2EDE3; --ink:#8B1E1E; --red:#C0262D; --line:var(--ink);
-  --top:58px; --bot:86px;
-  --avail:calc(100dvh - var(--top) - var(--bot) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  --pw:min(calc(100vw - 44px), 440px, calc(var(--avail) * .64));
-  --ph:min(var(--avail), calc(var(--pw) * 1.72));
+  --paper:#F2EDE3; --ivory:#FBF8F1; --ink:#8B1E1E; --red:#C0262D; --wash:#C98A7A;
+  --sw:2.6px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--paper);overflow:hidden;overscroll-behavior:none}
@@ -12,87 +9,189 @@ body{color:var(--ink);font:400 19px/1.5 "EB Garamond",Georgia,serif;-webkit-font
 button,a{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* paper grain + soft vignette (static) */
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;mix-blend-mode:multiply;opacity:.5;
+.app{position:fixed;inset:0;overflow:hidden;background:var(--paper)}
+/* paper grain + vignette */
+.app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:60;mix-blend-mode:multiply;opacity:.5;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .27 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:59;background:radial-gradient(ellipse 85% 80% at 50% 48%,transparent 60%,rgba(80,35,18,.14) 100%)}
+.app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:59;background:radial-gradient(ellipse 85% 80% at 50% 48%,transparent 58%,rgba(80,35,18,.16) 100%)}
 
-/* light: the paper warms from afternoon to candlelight */
-.skies,.sky{position:fixed;inset:0}
-.sky{opacity:0}
-.sky[data-light=cover]{background:#F2EDE3;opacity:1}
-.sky[data-light=lane]{background:linear-gradient(180deg,#F5E6C8 0%,#F2EDE3 70%)}
-.sky[data-light=door]{background:linear-gradient(180deg,#F1DCC8 0%,#F2EAE0 70%)}
-.sky[data-light=tree]{background:radial-gradient(ellipse at 50% 60%,#F3E6D6 0,#EEE0CF 100%)}
-.sky[data-light=table]{background:radial-gradient(ellipse at 50% 45%,#F3E7D3 0,#E8D9C3 75%,#DCC8AE 100%)}
-.sky[data-light=end]{background:radial-gradient(ellipse at 50% 50%,#F3E7D3 0,#E8D9C3 75%,#DCC8AE 100%)}
+/* light */
+.sky{position:absolute;inset:0;opacity:0}
+.sky[data-light=cover],.sky[data-light=lane]{background:linear-gradient(180deg,#F6E2BC 0%,#F4EAD6 45%,#F2EDE3 75%)}
+.sky[data-light=cover]{opacity:1}
+.sky[data-light=door]{background:linear-gradient(180deg,#F0CDB0 0%,#F2DFCD 45%,#F1E8DD 80%)}
+.sky[data-light=tree]{background:radial-gradient(ellipse at 70% 70%,#F4DEC4 0,#EFE2D2 60%)}
+.sky[data-light=table],.sky[data-light=end]{background:radial-gradient(ellipse at 50% 40%,#F4E4CC 0,#EAD9C2 70%,#E0CCB2 100%)}
+.dusk{position:absolute;inset:0;pointer-events:none;z-index:50;opacity:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(255,240,215,0) 0,rgba(120,60,35,.55) 100%)}
 
-/* ---------- stage: one centred page per scene ---------- */
-#stage{position:fixed;inset:0;perspective:1100px;perspective-origin:50% 50%;overflow:hidden}
-#rig{position:absolute;inset:0;transform-style:preserve-3d}
-.scene{position:absolute;inset:0;transform-style:preserve-3d;visibility:hidden;pointer-events:none}
-.scene.on{visibility:visible}
-.page{position:absolute;left:50%;width:var(--pw);height:var(--ph);margin-left:calc(var(--pw) / -2);
-  top:calc(var(--top) + env(safe-area-inset-top) + (var(--avail) - var(--ph)) / 2);
-  display:flex;flex-direction:column;align-items:center;text-align:center;container-type:inline-size;pointer-events:auto}
-.head{flex:none;padding-top:1cqw}
-.art{flex:1 1 auto;min-height:0;width:100%;container-type:size;display:grid;place-items:center;margin:1.5cqw 0}
-.stagebox{position:relative;width:min(100cqw,133.33cqh);aspect-ratio:4/3;perspective:800px}
-.diorama{position:absolute;inset:0;transform-style:preserve-3d}
-.layer{position:absolute;inset:0;transform-origin:50% 50%}
-.layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.below{flex:none;width:100%;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;padding-bottom:1cqw}
+/* ---------- 3D world ---------- */
+.stage{position:absolute;inset:0;overflow:hidden;perspective:800px;perspective-origin:50% 50%}
+.cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.plane{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;pointer-events:none}
+.plane.ground{transform-origin:50% 0}
+.pi{position:absolute;inset:0;transform-origin:50% 100%}
+.pi>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plane button,.plane .placecard,.plane .tag{pointer-events:auto}
 
 /* ink */
-.ink{filter:url(#wob)}
-.ink path,.ink line,.ink ellipse,.ink circle,.ink rect,.ink polyline,.ink polygon{fill:none;stroke:var(--line);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ink .thin,.ink .thin *{stroke-width:1.1}
+.ink path,.ink line,.ink ellipse,.ink circle,.ink rect,.ink polyline,.ink polygon{fill:none;stroke:var(--ink);stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ink .t,.ink .t *{stroke-width:calc(var(--sw) * .6)}
 .ink .r,.ink .r *{stroke:var(--red)}
+.ink .paper{fill:#F3ECE1;stroke:none}
+.w{opacity:.6}
+.w *{fill:var(--wash);stroke:none}
+.w [data-w=pale]{fill:#E6D2C0}
+.w [data-w=deep]{fill:#B87562}
+.w [data-w=red]{fill:#D2565A}
+.w [data-w=pine]{fill:#8FA48E}
+.w [data-w=gold]{fill:#EDBE6A}
+.plane[data-id=sky]{--sw:14px}
+.plane[data-id=road],.plane[data-id^=floor]{--sw:5px}
+.plane[data-id^=wall]{--sw:3.4px}
 .flame{transform-box:fill-box;transform-origin:50% 100%}
-.arm{transform-box:fill-box;transform-origin:100% 50%}
+.halo{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(circle,rgba(240,190,100,.55) 0,rgba(240,190,100,.18) 40%,rgba(240,190,100,0) 70%);pointer-events:none;animation:halo 2.6s ease-in-out infinite alternate}
+@keyframes halo{from{opacity:.7;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}
 
-/* type */
-.kicker{font:400 clamp(13px,3.6cqw,16px)/1.4 "Special Elite",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
-.flourish{font:400 clamp(32px,10cqw,46px)/1 "Mrs Saint Delafield",cursive;display:block;margin-bottom:-.6cqw;color:var(--ink)}
-.ctitle{font:400 clamp(28px,8.6cqw,40px)/1.04 "Gloock",Georgia,serif;color:var(--red)}
-.ctitle.big{font-size:clamp(38px,12.5cqw,58px);margin-top:1.5cqw}
-.narr{font-style:italic;font-size:clamp(18px,4.9cqw,21px);line-height:1.4;color:var(--ink);max-width:36ch}
-.fact{font:400 clamp(18px,4.9cqw,21px)/1.35 "Special Elite",monospace;color:var(--ink);border-top:1px solid rgba(139,30,30,.35);border-bottom:1px solid rgba(139,30,30,.35);padding:1.8cqw 3cqw;max-width:34ch}
-.fact strong{display:block;font:400 clamp(22px,6.2cqw,28px)/1.1 "Gloock",serif;color:var(--red);margin-bottom:.6cqw}
-.sign{font:400 clamp(36px,11cqw,50px)/1 "Mrs Saint Delafield",cursive;color:var(--ink)}
+/* in-scene words */
+.post{position:absolute;right:30px;top:0;width:80px;height:100%}
+.post svg{width:100%;height:100%;overflow:visible}
+.arm{position:absolute;right:70px;display:flex;align-items:center;min-height:86px;padding:12px 30px 12px 48px;font:400 38px/1.05 "Special Elite",monospace;color:var(--ink);white-space:nowrap;transform-origin:100% 50%}
+.arm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arm .arm-w{transform:translate(10px,9px)}
+.arm .arm-w path{fill:#C98A7A;opacity:.55}
+.arm .arm-b path{fill:#FBF8F1;stroke:var(--ink);stroke-width:2.8px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.arm span{position:relative}
+.arm .nail{position:absolute;right:14px;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;border:2px solid var(--ink)}
+.arm.a1{top:110px;transform:rotate(-2deg)}
+.arm.a2{top:226px;transform:rotate(1.5deg)}
+.arm.a3{top:336px;transform:rotate(-1deg)}
+.door-leaf{position:absolute;left:33.33%;top:42.4%;width:33.33%;height:54.5%;transform-origin:0 50%}
+.door-leaf>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{position:absolute;left:7%;top:33%;width:86%;background:var(--ivory);padding:26px 20px 22px;text-align:center;font:400 32px/1.22 "Special Elite",monospace;color:var(--ink);border:2.5px solid var(--ink);box-shadow:9px 8px 0 rgba(201,138,122,.6);transform:rotate(-2deg);transform-origin:50% 0}
+.note::before{content:"";position:absolute;left:50%;top:-12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F3D58E,#B98A2E);border:2px solid #7A5A1E}
+.note b{display:block;font:400 44px/1.05 "Gloock",serif;color:var(--red);margin-bottom:10px}
 
-/* outlined buttons (no fills) */
-.soft{min-height:48px;padding:10px 20px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:400 17px/1.2 "Special Elite",monospace;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.soft[hidden]{display:none}
+.hint{position:absolute;display:flex;align-items:flex-end;gap:2px;color:var(--red);pointer-events:none;animation:bob 1.8s ease-in-out infinite}
+.hint span{font:400 72px/1 "Mrs Saint Delafield",cursive;white-space:nowrap;background:rgba(251,248,241,.94);padding:10px 26px 14px;border-radius:60px;box-shadow:0 0 18px 12px rgba(251,248,241,.9)}
+.hint svg{width:80px;height:66px;flex:none;filter:drop-shadow(0 0 6px rgba(251,248,241,.95))}
+.hint.done{display:none}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.h-door{left:50%;top:83%;transform:translateX(-50%)}.h-door{animation:none}
+.h-tag{left:60px;top:-74px}
+.h-tag span{font-size:62px}
 
-/* ---------- bottom controls ---------- */
-.controls{position:fixed;left:50%;transform:translateX(-50%);width:min(100vw,calc(var(--pw) + 60px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 22px}
-.ctl{min-height:48px;padding:10px 14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:400 15px/1.1 "Special Elite",monospace;border-radius:2px;white-space:nowrap}
-.ctl.next{border:2px solid var(--red);color:var(--red);font-size:16px;margin-left:auto}
-.ctl.back{flex:none;width:48px;padding:0}
-.ctl.details{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;padding:10px 6px;background:transparent}
-.ctl[hidden]{display:none}
-@media (max-width:400px){.controls{padding:0 16px;gap:6px}.ctl.details .long{display:none}.ctl.details{text-transform:capitalize}.ctl.next{padding:10px 12px}}
-.ctl.pulse{animation:nudge 1.4s ease-in-out 2}
-@keyframes nudge{50%{transform:translateY(-3px)}}
-.ctl:focus-visible,.bb:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-@media (hover:hover){.ctl:hover,.soft:hover,.pcbtn:hover{background:rgba(192,38,45,.06)}}
+.tag{position:absolute;left:0;top:64px;width:330px;display:grid;border:0;background:none;padding:0;transform-style:preserve-3d;text-align:center;transform:rotate(-3deg)}
+.tag .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--ivory);border:2.5px solid var(--ink);border-radius:60px 6px 6px 60px/50% 6px 6px 50%;padding:22px 22px 18px 56px;display:flex;flex-direction:column;justify-content:center;color:var(--ink);position:relative;box-shadow:9px 8px 0 rgba(201,138,122,.6);min-height:210px}
+.tag .face::before{content:"";position:absolute;left:22px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2.5px solid var(--ink)}
+.tag .back{transform:rotateY(180deg)}
+.tag .t-h{font:400 42px/1.05 "Gloock",serif;color:var(--red)}
+.tag .t-b{font:400 30px/1.25 "Special Elite",monospace;margin-top:8px}
+.tag .t-s{font:400 64px/1 "Mrs Saint Delafield",cursive}
+.tag .t-hint{font:italic 400 26px/1.2 "EB Garamond",serif;opacity:.75;margin-top:6px}
+.string{pointer-events:none}
 
-/* ---------- frame + bow: hug the page on wide screens ---------- */
-.frame{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,calc(var(--pw) + 120px));height:100%;pointer-events:none;z-index:65}
-.frame.bow{z-index:66}
+.placecard{position:absolute;inset:0;background:var(--ivory);border:2.5px solid var(--ink);box-shadow:10px 10px 0 rgba(201,138,122,.6);padding:20px 26px 22px;text-align:center;color:var(--ink)}
+.placecard::before{content:"";position:absolute;left:12px;right:12px;top:10px;border-top:2px dashed rgba(139,30,30,.4)}
+.pc-k{font:400 54px/1 "Mrs Saint Delafield",cursive;margin-top:6px}
+.pc-name{position:relative;height:78px;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid rgba(139,30,30,.45);margin:0 24px 14px}
+.pc-name .nm{font:400 76px/1 "Mrs Saint Delafield",cursive;white-space:nowrap;padding:0 14px 4px}
+.pc-name .veil{position:absolute;inset:0 0 3px;background:var(--ivory);transform-origin:100% 50%;transform:scaleX(0)}
+.seal{position:absolute;right:-18px;bottom:-30px;width:86px;height:86px;opacity:0}
+.rq{font:400 48px/1.05 "Gloock",serif;color:var(--red)}
+.pcs{display:flex;gap:16px;margin-top:16px}
+.pcbtn{flex:1;min-height:92px;background:var(--ivory);border:2.5px solid var(--ink);box-shadow:6px 6px 0 rgba(201,138,122,.6);font:400 32px/1.05 "Special Elite",monospace;color:var(--ink);padding:8px}
+.pcbtn.yes{border-color:var(--red);color:var(--red)}
+.rmsg{font:italic 400 38px/1.25 "EB Garamond",serif;margin-top:6px}
+.rmsg:empty{display:none}
+.rdead{font:400 24px/1.2 "Special Elite",monospace;margin-top:10px;opacity:.85}
 
-/* bauble progress hanging from the ribbon */
-.baubles{position:fixed;top:calc(6px + env(safe-area-inset-top));left:0;right:0;z-index:67;display:flex;justify-content:center;gap:6px;pointer-events:none}
+/* ---------- cover + end cards ---------- */
+.cards{position:absolute;inset:0;perspective:1400px;pointer-events:none;z-index:55}
+.card{position:absolute;inset:0;background:var(--paper);transform-origin:0 50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:62px 22px 88px;backface-visibility:hidden}
+.card[hidden]{display:none}
+.card-in{position:relative;width:100%;max-width:430px;height:100%;max-height:720px;border:2px solid var(--ink);outline:2px solid var(--ink);outline-offset:-10px;padding:5% 8%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;container-type:size}
+.kicker{font:400 clamp(12px,3.4cqw,16px)/1.4 "Special Elite",monospace;letter-spacing:.18em;text-transform:uppercase}
+.cv-title{font-weight:400;line-height:.92;margin-top:1cqh}
+.cv-title .l1{display:block;font:400 clamp(30px,10cqw,50px)/1 "Gloock",serif;color:var(--red);letter-spacing:.01em}
+.cv-title .l2{display:block;font:400 clamp(46px,16cqw,78px)/.95 "Gloock",serif;color:var(--ink);letter-spacing:-.01em}
+.cv-script{font:400 clamp(34px,11cqw,54px)/1 "Mrs Saint Delafield",cursive;color:var(--ink);margin-top:-2cqh;transform:rotate(-4deg)}
+.cv-from{margin-top:1cqh;font:400 clamp(15px,4.6cqw,20px)/1.3 "Special Elite",monospace;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+.cv-when{font:400 clamp(14px,4cqw,18px)/1.3 "Special Elite",monospace;color:var(--ink);margin-top:.6cqh}
+.gift-stage{position:relative;flex:1 1 auto;min-height:0;width:100%;border:0;background:none;padding:0;perspective:900px;display:grid;place-items:center;--bw:min(44cqw,26cqh);--bh:calc(var(--bw) * .78)}
+.gift-stage .shadow{position:absolute;left:50%;top:50%;width:calc(var(--bw) * 1.9);height:calc(var(--bw) * .5);margin:calc(var(--bh) * .55) 0 0 calc(var(--bw) * -.95);border-radius:50%;background:radial-gradient(ellipse,rgba(139,30,30,.14),transparent 70%)}
+.gift{position:relative;width:var(--bw);height:var(--bh);transform-style:preserve-3d;transform:translateY(calc(var(--bh) * .25)) rotateX(-22deg) rotateY(-30deg)}
+.gift .face{position:absolute;inset:0;transform-style:preserve-3d}
+.gift .face.front{transform:translateZ(calc(var(--bw) / 2))}
+.gift .face.back{transform:rotateY(180deg) translateZ(calc(var(--bw) / 2))}
+.gift .face.left{transform:rotateY(-90deg) translateZ(calc(var(--bw) / 2))}
+.gift .face.right{transform:rotateY(90deg) translateZ(calc(var(--bw) / 2))}
+.gift .flap{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d}
+.gift .out,.gift .in{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gift .in{transform:rotateY(180deg);background:#F6EFE4;border:2px solid var(--ink)}
+.gift svg{display:block;width:100%;height:100%}
+.lidg{position:absolute;left:0;top:0;width:var(--bw);height:var(--bh);transform-style:preserve-3d}
+.lid-top{position:absolute;left:calc(var(--bw) * -.05);top:calc(var(--bw) * -.55);width:calc(var(--bw) * 1.1);height:calc(var(--bw) * 1.1);transform:rotateX(90deg)}
+.lip{position:absolute;left:calc(var(--bw) * -.05);top:0;width:calc(var(--bw) * 1.1);height:calc(var(--bh) * .24)}
+.lip.front{transform:translateZ(calc(var(--bw) * .55))}
+.lip.back{transform:rotateY(180deg) translateZ(calc(var(--bw) * .55))}
+.lip.left{transform:rotateY(-90deg) translateZ(calc(var(--bw) * .55))}
+.lip.right{transform:rotateY(90deg) translateZ(calc(var(--bw) * .55))}
+.bowb{position:absolute;left:50%;top:0;width:calc(var(--bw) * .95);height:calc(var(--bw) * .73);margin:calc(var(--bw) * -.6) 0 0 calc(var(--bw) * -.475);transform:rotateY(30deg) rotateX(22deg)}
+.bowb svg{width:100%;height:100%;overflow:visible}
+.bowb .loopL,.bowb .loopR,.bowb .tails{transform-box:fill-box}
+.bowb .loopL{transform-origin:100% 80%}.bowb .loopR{transform-origin:0 80%}.bowb .tails{transform-origin:50% 0}
+.h-cover{position:absolute;right:calc(50% + var(--bw) * .14);top:calc(50% - var(--bw) * 1.12);align-items:flex-start}
+.h-cover span{font-size:clamp(28px,8.4cqw,40px);margin-top:4px;padding:2px 12px 6px;box-shadow:0 0 10px 6px rgba(251,248,241,.9)}
+.h-cover svg{width:46px;height:40px}
+
+.end-card .card-in{border:0;outline:0;padding:max(40px,8cqh) 10% 0;justify-content:flex-start;gap:.8cqh}
+.wavy{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wavy-bow{position:absolute;left:50%;top:-22px;width:110px;height:84px;margin-left:-55px}
+.ec-k{font:400 clamp(13px,3.6cqmin,16px)/1.4 "Special Elite",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:2cqh}
+.ec-line{font:italic 400 clamp(18px,5cqmin,22px)/1.3 "EB Garamond",serif}
+.ec-art{width:80%;flex:1 1 0;min-height:0;overflow:hidden;display:grid;place-items:center}
+.ec-art svg{width:100%;height:100%}
+.ec-script{font:400 clamp(44px,15cqmin,70px)/.9 "Mrs Saint Delafield",cursive;color:var(--red)}
+.ec-fact{font:400 clamp(16px,4.6cqmin,20px)/1.3 "Special Elite",monospace;color:var(--red)}
+.ec-fact.sm{font-size:clamp(16px,4.4cqmin,19px);line-height:1.5;color:var(--ink)}
+.ec-sign{font:400 clamp(30px,9cqmin,42px)/1 "Mrs Saint Delafield",cursive}
+.ec-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:auto;margin-bottom:max(30px,7cqh);flex:none}
+.soft{min-height:48px;padding:10px 18px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:400 16px/1.2 "Special Elite",monospace;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* ---------- chrome: frame, baubles, controls ---------- */
+.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:65}
+.baubles{position:absolute;top:6px;left:0;right:0;z-index:67;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .baubles .gap{width:96px}
 .bb{pointer-events:auto;width:30px;height:44px;background:none;border:0;display:flex;flex-direction:column;align-items:center;padding:0}
 .bb b{width:1px;height:var(--h,14px);background:var(--ink)}
-.bb i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--ink);position:relative;display:grid;place-items:center}
+.bb i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);position:relative;display:grid;place-items:center;background:var(--paper)}
 .bb i::before{content:"";position:absolute;left:3px;top:-4px;width:4px;height:3px;border:1px solid var(--ink);border-radius:1px}
-.bb.cur i{border-color:var(--red);transform:scale(1.3)}
-.bb.cur i::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
+.bb.cur i{border-color:var(--red);background:#E9A8A0;transform:scale(1.25)}
+.controls{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,520px);bottom:calc(16px + env(safe-area-inset-bottom));z-index:70;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 22px}
+.ctl{min-height:48px;padding:10px 14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:400 15px/1.1 "Special Elite",monospace;border-radius:2px;white-space:nowrap}
+.ctl.next{border:2px solid var(--red);color:var(--red);font-size:16px;margin-left:auto;box-shadow:4px 4px 0 rgba(201,138,122,.6)}
+.ctl.back{flex:none;width:48px;padding:0}
+.ctl.details{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:10px 6px}
+.ctl[hidden]{display:none}
+.ctl:focus-visible,.bb:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media (max-width:400px){.controls{padding:0 16px;gap:6px}.ctl.details .long{display:none}.ctl.details{text-transform:capitalize}}
 
-/* ---------- summary card ---------- */
+/* name sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:80;display:flex;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(60,25,20,.25))}
+.sheet[hidden]{display:none}
+.rform{width:min(100%,420px);background:var(--ivory);border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(201,138,122,.6);padding:16px 18px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.sh-k{font:400 22px/1.1 "Gloock",serif;color:var(--red)}
+.rform label{font:400 14px "Special Elite",monospace}
+.rform input{min-height:50px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:italic 400 24px/1 "EB Garamond",serif;color:var(--ink);padding:6px 4px;text-align:center;border-radius:0;user-select:text;-webkit-user-select:text}
+.rform input:focus{outline:none;border-bottom-color:var(--red)}
+.sh-row{display:flex;gap:10px;justify-content:center}
+.sh-row .send{border-color:var(--red);color:var(--red)}
+.sh-err{font:400 15px/1.3 "Special Elite",monospace;color:var(--red)}
+.sh-err:empty,.rtest:empty{display:none}
+.rtest{font:400 12px/1.3 "Special Elite",monospace;opacity:.6}
+
+/* summary dialog */
 dialog#summary{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0;color:var(--ink)}
 dialog#summary::backdrop{background:rgba(60,25,20,.35)}
 dialog[open]{display:flex;align-items:center;justify-content:center}
@@ -106,62 +205,15 @@ dialog[open]{display:flex;align-items:center;justify-content:center}
 .sumbody dt{font:400 13px/1.2 "Special Elite",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-top:9px}
 .sumbody .actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 
-/* ---------- COVER ---------- */
-.bcover,.bpage{position:absolute;left:32.5%;top:13.33%;width:40%;height:76.67%;border:1.7px solid var(--ink);display:flex;align-items:flex-start;justify-content:center;padding-top:16%}
-.bcover{background:var(--paper);transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bcover::before{content:"";position:absolute;inset:5%;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-5px}
-.bcover span,.bpage span{font:400 clamp(24px,7.6cqw,36px)/1 "Mrs Saint Delafield",cursive;color:var(--ink)}
-.bpage{align-items:center;padding:0}
-
-/* ---------- DOOR ---------- */
-.door-leaf{position:absolute;left:36.25%;top:37.33%;width:27.5%;height:59.33%;transform-origin:0 50%;background:var(--paper)}
-.door-leaf svg{width:100%;height:100%;overflow:visible;display:block}
-
-/* ---------- TREE: gift tag ---------- */
-.tagwrap{perspective:700px;width:min(100%,330px)}
-.tag{position:relative;width:100%;display:grid;border:0;background:none;padding:0;transform-style:preserve-3d;text-align:center}
-.tag .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:1.5px solid var(--ink);border-radius:46px 4px 4px 46px/50% 4px 4px 50%;padding:3cqw 4cqw 2.4cqw 11cqw;display:flex;flex-direction:column;justify-content:center;color:var(--ink);position:relative}
-.tag .face::before{content:"";position:absolute;left:5.5cqw;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;border:1.5px solid var(--ink)}
-.tag .back{transform:rotateY(180deg)}
-.tag .t-h{font:400 clamp(21px,6cqw,26px)/1.1 "Gloock",serif;color:var(--red)}
-.tag .t-b{font:400 clamp(18px,4.6cqw,20px)/1.3 "Special Elite",monospace;margin-top:.8cqw}
-.tag .t-s{font:400 clamp(32px,9.5cqw,42px)/1 "Mrs Saint Delafield",cursive}
-.tag .t-hint{font:italic 400 16px/1.2 "EB Garamond",serif;opacity:.75;margin-top:.6cqw}
-
-/* ---------- TABLE: RSVP place card ---------- */
-.rsvp{width:100%;max-width:380px;border:1.5px solid var(--ink);padding:2.4cqw 4cqw 3cqw;position:relative;text-align:center}
-.rsvp::before{content:"";position:absolute;left:8px;right:8px;top:6px;border-top:1px dashed rgba(139,30,30,.4)}
-.pc-name{position:relative;height:44px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid rgba(139,30,30,.4);margin:4px 14px 8px}
-.pc-name .nm{font:400 46px/1 "Mrs Saint Delafield",cursive;color:var(--ink);white-space:nowrap;padding:0 10px 2px}
-.pc-name .veil{position:absolute;inset:0 0 2px;background:var(--paper-now,#F2EDE3);transform-origin:100% 50%;transform:scaleX(0)}
-.seal{position:absolute;right:-6px;bottom:-12px;width:52px;height:52px;opacity:0;pointer-events:none}
-.rq{font:400 clamp(21px,6cqw,25px)/1.15 "Gloock",serif;color:var(--red)}
-.pcs{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
-.pcbtn{flex:1 1 130px;min-height:52px;background:transparent;border:1.5px solid var(--ink);font:400 16px/1.15 "Special Elite",monospace;color:var(--ink);padding:8px}
-.pcbtn.yes{border-color:var(--red);color:var(--red)}
-.pcbtn[aria-pressed=true]{outline:1.5px solid currentColor;outline-offset:3px}
-.rform{display:none;margin-top:12px;gap:8px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
-.rform.open{display:flex}
-.rform label{flex-basis:100%;font:400 14px/1.2 "Special Elite",monospace}
-.rform input{flex:1 1 160px;min-height:48px;border:0;border-bottom:1.5px solid var(--ink);background:transparent;font:italic 400 22px/1 "EB Garamond",serif;color:var(--ink);padding:6px 4px;border-radius:0;user-select:text;-webkit-user-select:text}
-.rform input:focus{outline:none;border-bottom-color:var(--red)}
-.rform button{min-height:48px;padding:0 18px;background:transparent;color:var(--red);border:1.5px solid var(--red);font:400 16px "Special Elite",monospace;border-radius:2px}
-.rform button[disabled]{opacity:.5}
-.rmsg{font:italic 400 19px/1.4 "EB Garamond",serif;margin-top:6px}
-.rmsg:empty{display:none}
-.rmsg.err{font:400 16px/1.35 "Special Elite",monospace;color:var(--red)}
-.rdead{font:400 15px/1.3 "Special Elite",monospace;margin-top:8px;opacity:.85}
-.rtest{font:400 12px/1.3 "Special Elite",monospace;opacity:.55;margin-top:6px}
-.scene[data-id=table] .narr{font-size:clamp(17px,4.5cqw,20px)}
-
-/* ---------- END ---------- */
-.bcap{position:absolute;left:35%;top:21%;width:35%;font:400 clamp(22px,6.6cqw,30px)/1 "Mrs Saint Delafield",cursive;color:var(--ink)}
-.plate{position:absolute;left:40%;top:53.3%;width:25%;height:15.3%;display:flex;align-items:center;justify-content:center}
-.plate span{font:400 clamp(24px,7cqw,34px)/1 "Mrs Saint Delafield",cursive;color:var(--ink);white-space:nowrap}
-
-/* reduced motion */
 .nojs{position:fixed;inset:30% 10% auto;z-index:99;text-align:center;font-size:20px}
+.reduce .hint,.reduce .halo{animation:none}
 
-/* link-preview render (index.html?og) */
-.og .controls,.og .baubles,.og .below{display:none}
-.og{--top:46px;--bot:16px}
+/* engine bits */
+.pi{transform-style:preserve-3d}
+.fadeveil{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none;z-index:58}
+.gift-stage{cursor:pointer}
+.door-leaf{cursor:pointer}
+.ctl.pulse{animation:nudge 1.4s ease-in-out 3}
+@keyframes nudge{50%{transform:translateY(-3px)}}
+.og .controls,.og .baubles{display:none}
+.og .h-cover{display:none}

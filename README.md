@@ -34,12 +34,15 @@ Each reply is a small commit by you (e.g. `RSVP: Sue (coming)`). If the same nam
 ## 3. Things you might change in `config.js`
 
 - `rsvp.deadline`: e.g. `"Please reply by 14th December"`; leave `""` for none.
-- `event.endUTC`: only used by the "Add to calendar" file (currently 10pm). Not shown on the invite.
-- Any narration line in `scenes`.
+- `event.endUTC`: only used by the "Add to calendar" file in "Just the details" (currently 10pm). Not shown on the invite.
+- `scenes.end.details`: the three short lines on the final card.
+- Any wording in `scenes` (prompts, buttons, the end lines).
 
 ## Notes
 
 - `noindex` is set, so search engines won't list it.
 - WhatsApp preview image: `assets/og-cover.jpg`. If the repo name or owner changes, update the `og:image` URL in `index.html`.
-- Controls: swipe, scroll, arrow keys, or the buttons. The baubles at the top jump between chapters. "Just the details" works from every screen.
-- If the phone has **Reduce Motion** turned on, the camera moves become simple fades.
+- How it works: one continuous paper world (`js/world.js` lays it out, `js/art.js` draws it, `js/main.js` walks the camera through it). The cover is a present that falls open; the end is a card that closes over the table.
+- Controls: a sideways swipe, one scroll/trackpad flick, arrow keys, or the buttons. The baubles at the top jump between chapters. "Just the details" works from every screen.
+- If the phone has **Reduce Motion** turned on, the walk becomes simple fades.
+- `design/` holds the style tile and the mockup board; it isn't linked from the invite.

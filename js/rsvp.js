@@ -41,63 +41,64 @@
     throw new Error('conflict');
   }
 
-  function panelHTML() {
-    return `<section class="rsvp" aria-labelledby="rq">
-      <div class="pc-name" aria-live="polite"><span class="nm"></span><span class="veil"></span>
-        <svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="#C0262D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 4 C52 2 60 10 68 14 C76 22 78 30 76 40 C78 52 72 62 64 68 C56 76 46 78 38 76 C26 78 16 72 10 64 C2 56 2 44 4 36 C2 26 10 16 18 10 C24 4 32 4 40 4Z"/><circle cx="40" cy="40" r="24"/><g transform="translate(37 52) scale(.3)"><path d="M-34 -18 C-28 -56 0 -82 34 -80 C54 -78 66 -64 70 -48 C58 -56 44 -55 37 -44 C30 -34 32 -26 36 -18"/><path d="M-44 0 C-46 -11 -42 -18 -34 -19 L38 -19 C46 -18 48 -9 46 0 C26 5 -24 5 -44 0 Z"/><circle cx="73" cy="-43" r="10"/></g></g></svg>
-      </div>
+  const SEAL = `<svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4 C52 2 60 10 68 14 C76 22 78 30 76 40 C78 52 72 62 64 68 C56 76 46 78 38 76 C26 78 16 72 10 64 C2 56 2 44 4 36 C2 26 10 16 18 10 C24 4 32 4 40 4Z" fill="#C0262D" fill-opacity=".82" stroke="#8B1E1E" stroke-width="1.6"/><circle cx="40" cy="40" r="23" fill="none" stroke="#8B1E1E" stroke-width="1.4" opacity=".7"/><g transform="translate(37 52) scale(.3)" fill="none" stroke="#F2EDE3" stroke-width="5" stroke-linecap="round"><path d="M-34 -18 C-28 -56 0 -82 34 -80 C54 -78 66 -64 70 -48 C58 -56 44 -55 37 -44 C30 -34 32 -26 36 -18"/><path d="M-44 0 C-46 -11 -42 -18 -34 -19 L38 -19 C46 -18 48 -9 46 0 C26 5 -24 5 -44 0 Z"/><circle cx="73" cy="-43" r="10"/></g></svg>`;
+
+  /* the place card standing on the table (lives in the 3D world) */
+  function cardHTML() {
+    return `<section class="placecard" aria-labelledby="rq">
+      <p class="pc-k">reserved for</p>
+      <div class="pc-name" aria-live="polite"><span class="nm"></span><span class="veil"></span>${SEAL}</div>
       <h3 class="rq" id="rq">${esc(R.question)}</h3>
       <div class="pcs">
-        <button class="pcbtn yes" type="button" aria-pressed="false" data-a="1">${esc(R.yesLabel)}</button>
-        <button class="pcbtn no" type="button" aria-pressed="false" data-a="0">${esc(R.noLabel)}</button>
+        <button class="pcbtn yes" type="button" data-a="1">${esc(R.yesLabel)}</button>
+        <button class="pcbtn no" type="button" data-a="0">${esc(R.noLabel)}</button>
       </div>
-      <form class="rform" novalidate>
-        <label for="rname">Your name</label>
-        <input id="rname" name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="${esc(R.namePlaceholder)}" required>
-        <button type="submit">Send</button>
-      </form>
       <p class="rmsg" role="status"></p>
       ${R.deadline ? `<p class="rdead">${esc(R.deadline)}</p>` : ''}
-      ${token() ? '' : '<p class="rtest">Test mode: replies are not being saved yet.</p>'}
     </section>`;
   }
+  /* the little name sheet that slides up (flat, so typing is easy on phones) */
+  function sheetHTML() {
+    return `<div class="sheet" hidden><form class="rform" novalidate>
+      <p class="sh-k"></p>
+      <label for="rname" class="sr">Your first name</label>
+      <input id="rname" name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="${esc(R.namePlaceholder)}" required>
+      <div class="sh-row"><button type="button" class="soft cancel">Cancel</button><button type="submit" class="soft send">Send</button></div>
+      <p class="sh-err" role="alert"></p>
+      ${token() ? '' : '<p class="rtest">Test mode: replies are not being saved yet.</p>'}
+    </form></div>`;
+  }
 
-  function wire(root, hooks) {
-    const panel = root.querySelector('.rsvp'), form = panel.querySelector('.rform'), input = form.querySelector('input'),
-      send = form.querySelector('button'), msg = panel.querySelector('.rmsg'), nm = panel.querySelector('.nm'),
-      veil = panel.querySelector('.veil'), seal = panel.querySelector('.seal'), btns = panel.querySelectorAll('.pcbtn');
+  function wire(card, sheet, hooks) {
+    const form = sheet.querySelector('form'), input = form.querySelector('input'), send = form.querySelector('.send'),
+      err = form.querySelector('.sh-err'), msg = card.querySelector('.rmsg'), nm = card.querySelector('.nm'),
+      veil = card.querySelector('.veil'), seal = card.querySelector('.seal'), btns = card.querySelectorAll('.pcbtn');
     let attending = null;
     const prev = store.get(); if (prev && prev.name) input.value = prev.name;
-
+    const close = () => { sheet.hidden = true; input.blur(); hooks.sheet && hooks.sheet(false); };
     btns.forEach(b => b.addEventListener('click', () => {
       attending = b.dataset.a === '1';
-      btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      form.classList.add('open'); msg.textContent = ''; msg.className = 'rmsg';
-      setTimeout(() => input.focus({ preventScroll: true }), 50);
+      form.querySelector('.sh-k').textContent = attending ? R.yesLabel : R.noLabel;
+      err.textContent = ''; sheet.hidden = false; hooks.sheet && hooks.sheet(true);
+      setTimeout(() => input.focus({ preventScroll: true }), 60);
     }));
-
+    form.querySelector('.cancel').addEventListener('click', close);
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const name = cleanName(input.value);
-      if (!name) { msg.className = 'rmsg err'; msg.textContent = 'Please write your name.'; input.focus(); return; }
-      if (attending === null) return;
-      send.disabled = true; send.textContent = 'Sending…'; msg.className = 'rmsg'; msg.textContent = '';
+      if (!name) { err.textContent = 'Please write your name.'; input.focus(); return; }
+      send.disabled = true; send.textContent = 'Sending…'; err.textContent = '';
       try {
-        const res = await save(name, attending);
+        await save(name, attending);
         store.set({ name, attending });
-        form.classList.remove('open'); input.blur();
-        panel.querySelector('.pcs').style.display = 'none'; panel.querySelector('.rq').style.display = 'none';
-        if (attending) {
-          nm.textContent = name; seal.style.opacity = 0;
-          hooks.writeName(veil, seal, () => { msg.textContent = R.yesDone; });
-        } else {
-          nm.textContent = ''; msg.textContent = R.noMessage;
-        }
+        close();
+        card.querySelector('.pcs').style.display = 'none'; card.querySelector('.rq').style.display = 'none';
+        if (attending) { nm.textContent = name; msg.textContent = ''; seal.style.opacity = 0; hooks.writeName(veil, seal, () => { msg.textContent = R.yesDone; }); }
+        else { nm.textContent = ''; msg.textContent = R.noMessage; }
         hooks.done(name, attending);
-      } catch (err) {
-        console.error(err);
-        msg.className = 'rmsg err';
-        msg.textContent = "Sorry, that didn't send. Please check your signal and try again, or just tell us on WhatsApp.";
+      } catch (x) {
+        console.error(x);
+        err.textContent = "Sorry, that didn't send. Please check your signal and try again, or just tell us on WhatsApp.";
       } finally { send.disabled = false; send.textContent = 'Send'; }
     });
   }
@@ -112,5 +113,5 @@
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
   }
 
-  window.RSVP = { panelHTML, wire, ics, store, slugify };
+  window.RSVP = { cardHTML, sheetHTML, wire, ics, store, slugify, SEAL };
 })();

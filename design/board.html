@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Journey Design Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=EB+Garamond:ital@0;1&family=Mrs+Saint+Delafield&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+html,body{overflow:auto;height:auto;background:#d9cfc2}
+body{padding:24px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:8px}
+.shot>h3{font:400 15px "Special Elite",monospace;color:#5a1a1a}
+.app.mock{position:relative;width:390px;height:800px;box-shadow:0 10px 30px rgba(0,0,0,.25);border-radius:28px}
+.app.mock.lap{width:1280px;height:760px;border-radius:8px}
+</style></head><body>
+<div class="row" id="row"></div>
+<script src="../config.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/rsvp.js"></script>
+<script src="../js/world.js"></script>
+<script>
+const W = window.WORLD;
+const frameSVG = `<svg class="frame" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#C0262D" stroke-width="2.2"><path vector-effect="non-scaling-stroke" d="M168 16 C120 22 60 9 28 14 C14 18 17 60 12 110 C7 170 19 230 11 300 C5 370 17 440 11 510 C6 580 18 650 12 720 C9 760 13 786 40 788 C110 793 180 782 250 789 C310 794 360 782 386 788 C394 760 383 700 389 640 C394 570 381 500 388 430 C394 360 382 290 389 220 C394 150 383 80 388 30 C389 13 340 20 232 16"/><path vector-effect="non-scaling-stroke" d="M168 22 C118 27 63 16 34 20 C21 24 24 64 19 112 C14 172 26 232 18 302 C12 372 24 442 18 512 C13 582 25 652 19 718 C17 754 21 778 44 781 C112 786 182 775 252 782 C310 787 356 776 379 781 C385 756 376 702 382 642 C387 572 374 502 381 432 C387 362 375 292 382 222 C387 152 376 82 381 36 C381 21 338 26 232 22"/></g></svg>`;
+const bowSVG = `<svg class="frame" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="z-index:66"><g fill="none" stroke="#C0262D" stroke-width="2.4" stroke-linecap="round"><path d="M200 20 C178 -2 146 0 148 15 C150 30 184 30 200 20 C216 30 250 30 252 15 C254 0 222 -2 200 20Z"/><path d="M196 24 C186 42 174 52 158 60 M204 24 C214 42 226 52 242 60 M199 24 C192 40 182 54 166 64 M201 24 C208 40 218 54 234 64"/><ellipse cx="200" cy="21" rx="6" ry="5"/></g></svg>`;
+const shots = [
+  ['Cover: the present', 'cover', 0], ['Cover: tapped, falling open', 'cover', 0, 'opening'], ['Chapter 1: the lane', 'lane', 1], ['Chapter 2: the front door', 'door', 2],
+  ['Chapter 2: after knocking', 'door', 2, 'open'], ['Chapter 3: the sitting room', 'tree', 3], ['Chapter 4: the table', 'table', 4],
+  ['The end: dinner-party card', 'end', 5], ['Laptop: the lane', 'lane', 1, 'lap'], ['Laptop: the table', 'table', 4, 'lap']];
+const row = document.getElementById('row');
+const dusk = { cover: 0, lane: 0, door: .12, tree: .22, table: .38, end: .4 };
+shots.forEach(([title, id, i, mod]) => {
+  const sh = document.createElement('div'); sh.className = 'shot'; sh.innerHTML = `<h3>${title}</h3>`;
+  const app = document.createElement('div'); app.className = 'app mock' + (mod === 'lap' ? ' lap' : '');
+  const st = W.stops[i];
+  const baubles = [0, 1, 2, 3, 4, 5].map(k => (k === 3 ? '<span class="gap"></span>' : '') + `<button class="bb${k === i ? ' cur' : ''}" style="--h:${[20, 13, 8, 8, 13, 20][k]}px"><b></b><i></i></button>`).join('');
+  const label = ['Open the present', 'Walk on', 'Knock', 'Walk on', 'Walk on', ''][i];
+  app.innerHTML = `<div class="sky" data-light="${st.tint}" style="opacity:1"></div><div class="stage"><div class="cam"><div class="world under"></div></div></div><div class="stage"><div class="cam"><div class="world main"></div></div></div>
+    <div class="dusk" style="opacity:${dusk[st.tint]}"></div><div class="cards"></div>${frameSVG}${bowSVG}<nav class="baubles">${baubles}</nav>
+    <div class="controls">${i ? '<button class="ctl back">←</button>' : ''}<button class="ctl details"><span class="long">Just the </span>details</button>${label ? `<button class="ctl next">${label} →</button>` : ''}</div>`;
+  sh.appendChild(app); row.appendChild(sh);
+  const W0 = mod === 'lap' ? 1280 : 390, H0 = mod === 'lap' ? 760 : 800, s = Math.min(W0 / 420, H0 / 780);
+  app.querySelectorAll('.stage').forEach(x => x.style.perspective = (800 * s) + 'px');
+  const els = W.build(app.querySelector('.world.main'), app.querySelector('.world.under'));
+  app.querySelectorAll('.cam').forEach(x => x.style.transform = W.camCSS(st, s));
+  app.querySelectorAll('.world').forEach(x => x.style.transform = W.worldCSS(st));
+  W.cull(els, st);
+  if (i !== 2) els.facade.querySelector('.h-door').classList.add('done');
+  if (mod === 'open' || i > 2) { els.facade.querySelector('.door-leaf').style.transform = 'perspective(1200px) rotateY(80deg)'; els.facade.querySelector('.h-door').classList.add('done'); }
+  els.tag.querySelector('.front').innerHTML = `<span class="t-h">${INVITE.gifts.heading}</span><span class="t-b">${INVITE.gifts.detail} ${INVITE.gifts.game}</span><span class="t-hint">tap for the rules</span>`;
+  if (id === 'cover') app.querySelector('.cards').innerHTML = W.coverCard();
+  if (mod === 'opening') {
+    const c = app.querySelector('.cards'); INK.process(c);
+    c.querySelectorAll('.bowb .loopL,.bowb .loopR').forEach(e => e.style.transform = 'scale(.15)');
+    c.querySelector('.lidg').style.transform = 'translate3d(30px,-120px,40px) rotateX(-30deg) rotateZ(-14deg)'; c.querySelector('.lidg').style.opacity = .55;
+    c.querySelectorAll('.flap').forEach((f, k) => f.style.transform = `rotateX(${[-70, -78, -64, -74][k]}deg)`);
+    c.querySelector('.h-cover').classList.add('done');
+    app.querySelector('.sky').dataset.light = 'lane';
+  }
+  if (id === 'end') { app.querySelector('.cards').innerHTML = W.endCard(); app.querySelector('.ec-line').textContent = 'Sue would be home for Christmas.'; }
+  INK.process(app.querySelector('.cards'));
+});
+</script></body></html>
