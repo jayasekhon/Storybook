@@ -54,7 +54,7 @@ window.INVITE = {
       repo: "Storybook",
       branch: "main",
       folder: "rsvps",
-      token: ["", ""]
+      token: ["github_pat_11AOMQE5A0", "vsDpNqfdNzjb_pE9fhOetY2HajVkUr13C1okf7gsIdtabASJfhMZMPGYCMNOOUIJkhIJu7NQ"]
     }
   },
 
