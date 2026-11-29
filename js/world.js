@@ -116,7 +116,7 @@
     add({ id: 'fire', pop: true, stop: 'tree', x: 400, y: G, z: -3460, w: 450, h: 510, svg: D.fireplace() });
     add({ id: 'tree', pop: true, stop: 'tree', x: -300, y: G + 4, z: -3150, w: 480, h: 705, svg: D.tree() });
     add({ id: 'presents', pop: true, stop: 'tree', x: 90, y: G, z: -2980, w: 510, h: 270, svg: D.presents() });
-    add({ id: 'tag', overlay: `<button class="tag" type="button"><span class="face front"></span></button>`, at: 'tree', x: -10, y: G - 40, z: -2940, w: 340, h: 330 });
+    add({ id: 'tag', overlay: `<button class="tag" type="button"><span class="face front"></span></button>`, at: 'tree', x: -10, y: G - 275, z: -2940, w: 340, h: 330 });
     // dining room
     add({ id: 'floor2', ground: true, order: -3, x: 0, y: G, z: -4900, w: 2600, h: 1400, q: .45, sw: 5, svg: floor(2600, 1400, 8) });
     add({ id: 'wall2', x: 0, y: G + 2, z: -4900, w: 2600, h: 1500, q: .55, sw: 3.4, svg: D.roomWall(2600, 1500, 9, 0) });
