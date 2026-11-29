@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Style Tile — A Seat at Our Table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=EB+Garamond:ital,wght@0,400;1,400&family=Mrs+Saint+Delafield&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2EDE3; --ivory:#FBF8F1; --ink:#8B1E1E; --wash:#C98A7A;
+  --red:#C0262D; --pine:#2E4A3B; --gold:#E8B65A;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--paper);color:var(--ink)}
+body{font:400 19px/1.5 "EB Garamond",serif;padding:56px 16px 80px;min-height:100vh;position:relative;overflow-x:hidden}
+/* grain + vignette */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(90,40,20,.16) 100%)}
+.frame{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
+main{max-width:720px;margin:0 auto;position:relative;z-index:1}
+h2.label{font:400 14px "Special Elite",monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--ink);opacity:.75;margin:48px 0 14px;border-bottom:1px solid rgba(139,30,30,.25);padding-bottom:6px}
+.hero{text-align:center;padding-top:28px}
+.hero .flour{font:400 46px/1 "Mrs Saint Delafield",cursive;color:var(--ink)}
+.hero h1{font:400 clamp(44px,13vw,84px)/.95 "Gloock",serif;color:var(--red);letter-spacing:-.01em;margin:6px 0}
+.hero h1 span{color:var(--pine);display:block}
+.hero p{font-style:italic;margin-top:10px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw{background:var(--ivory);border:1px solid rgba(139,30,30,.2);padding:8px;font:400 14px/1.35 "Special Elite",monospace}
+.sw i{display:block;height:64px;margin-bottom:8px;border:1px solid rgba(0,0,0,.06)}
+.type > div{background:var(--ivory);border:1px solid rgba(139,30,30,.2);padding:14px 16px;margin-bottom:10px}
+.type small{display:block;font:400 13px "Special Elite",monospace;opacity:.7;margin-bottom:4px}
+.t-title{font:400 40px/1.05 "Gloock",serif;color:var(--red)}
+.t-narr{font:italic 400 21px/1.5 "EB Garamond",serif}
+.t-script{font:400 44px/1 "Mrs Saint Delafield",cursive}
+.t-fact{font:400 19px/1.5 "Special Elite",monospace}
+.illo{background:var(--paper);border:1px solid rgba(139,30,30,.2);display:flex;justify-content:center;padding:12px 0;position:relative}
+.illo svg{width:100%;max-width:520px;height:auto;overflow:visible}
+.ink path,.ink line,.ink ellipse,.ink circle,.ink rect,.ink polyline{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wash *{fill:var(--wash);opacity:.7;stroke:none}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s cubic-bezier(.6,.1,.3,1) forwards}
+.wash{opacity:0;animation:flood .8s 1.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes flood{to{opacity:1}}
+.flame{transform-origin:50% 100%;animation:flick 1.8s ease-in-out infinite alternate}
+@keyframes flick{0%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.92,1.08) rotate(2deg)}100%{transform:scale(1.04,.95) rotate(-1deg)}}
+.replay{font:400 15px "Special Elite",monospace;background:none;border:1px solid var(--ink);color:var(--ink);padding:10px 14px;min-height:44px;margin-top:10px;cursor:pointer}
+.notes{font-size:17px;margin-top:8px}
+.notes li{margin:4px 0 4px 18px}
+/* UI components */
+.ui{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
+.placecard{background:var(--ivory);border:1.5px solid var(--ink);box-shadow:4px 5px 0 var(--wash);padding:14px 22px;min-height:56px;min-width:200px;font:400 17px "Special Elite",monospace;color:var(--ink);cursor:pointer;position:relative;transform:rotate(-1.2deg);transition:transform .25s}
+.placecard:nth-child(2){transform:rotate(1deg)}
+.placecard:hover{transform:translateY(-3px) rotate(0)}
+.placecard.yes{border-color:var(--red);color:var(--red)}
+.placecard::before{content:"";position:absolute;left:8px;right:8px;top:6px;border-top:1px dashed rgba(139,30,30,.35)}
+.namecard{background:var(--ivory);border:1.5px solid var(--ink);box-shadow:4px 5px 0 var(--wash);width:260px;height:120px;display:flex;align-items:center;justify-content:center;position:relative}
+.namecard span{font:400 54px/1 "Mrs Saint Delafield",cursive;color:var(--ink)}
+.seal{position:absolute;right:-22px;bottom:-20px;width:72px;height:72px}
+.btn{font:400 16px "Special Elite",monospace;background:var(--red);color:var(--ivory);border:0;padding:14px 22px;min-height:48px;border-radius:2px;letter-spacing:.04em}
+.baubles{display:flex;gap:18px;align-items:flex-start;justify-content:center;position:relative;padding-top:4px}
+.baubles::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid var(--red)}
+.bb{display:flex;flex-direction:column;align-items:center}
+.bb b{width:1.5px;height:14px;background:var(--ink)}
+.bb i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:var(--ivory)}
+.bb.on i{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(232,182,90,.45)}
+.light{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.light div{height:86px;padding:8px;font:400 13px/1.3 "Special Elite",monospace;display:flex;align-items:flex-end;border:1px solid rgba(139,30,30,.2)}
+@media (prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.wash{animation:none;opacity:1}.flame{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- Ribbon frame with bow: wavy double line, drawn into viewBox that stretches -->
+<svg class="frame" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  </defs>
+  <g fill="none" stroke="#C0262D" stroke-width="2.2" vector-effect="non-scaling-stroke" filter="url(#wob)">
+    <path vector-effect="non-scaling-stroke" d="M150 18 C120 22 60 10 30 16 C14 19 18 60 13 110 C8 170 20 230 12 300 C6 370 18 440 12 510 C7 580 19 650 13 720 C10 760 14 784 40 786 C110 791 180 780 250 787 C310 792 360 780 384 786 C392 760 382 700 388 640 C393 570 380 500 387 430 C393 360 381 290 388 220 C393 150 382 80 387 30 C388 16 340 21 250 18"/>
+    <path vector-effect="non-scaling-stroke" d="M152 24 C118 28 64 17 36 22 C22 26 25 64 20 112 C15 172 27 232 19 302 C13 372 25 442 19 512 C14 582 26 652 20 718 C18 754 22 776 44 779 C112 784 182 773 252 780 C310 785 356 774 378 779 C384 756 375 702 381 642 C386 572 373 502 380 432 C386 362 374 292 381 222 C386 152 375 82 380 36 C380 24 338 28 248 24"/>
+  </g>
+</svg>
+<svg class="frame" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin meet" aria-hidden="true" style="z-index:41">
+  <g fill="none" stroke="#C0262D" stroke-width="2.4" stroke-linecap="round" filter="url(#wob)">
+    <path d="M200 22 C180 0 150 2 152 16 C154 30 185 30 200 22 C215 30 246 30 248 16 C250 2 220 0 200 22Z"/>
+    <path d="M200 22 C178 8 160 10 160 17 M200 22 C222 8 240 10 240 17"/>
+    <path d="M196 26 C186 42 176 52 160 60 M204 26 C214 42 224 52 240 60"/>
+    <path d="M199 25 C192 40 183 54 168 64 M201 25 C208 40 217 54 232 64"/>
+    <ellipse cx="200" cy="23" rx="6" ry="5" fill="#FBF8F1"/>
+  </g>
+</svg>
+
+<main>
+  <section class="hero">
+    <div class="flour">a Christmas story</div>
+    <h1>A Seat at<span>Our Table</span></h1>
+    <p>from the Sekhon / Dhindsa family</p>
+  </section>
+
+  <h2 class="label">1 · Palette</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:#F2EDE3"></i>Paper<br>#F2EDE3</div>
+    <div class="sw"><i style="background:#FBF8F1"></i>Ivory (cards)<br>#FBF8F1</div>
+    <div class="sw"><i style="background:#8B1E1E"></i>Oxblood ink<br>#8B1E1E</div>
+    <div class="sw"><i style="background:#C98A7A;opacity:.7"></i>Terracotta wash<br>#C98A7A @70%</div>
+    <div class="sw"><i style="background:#C0262D"></i>Christmas red<br>#C0262D</div>
+    <div class="sw"><i style="background:#2E4A3B"></i>Pine (sparingly)<br>#2E4A3B</div>
+    <div class="sw"><i style="background:#E8B65A"></i>Gold (candle glow only)<br>#E8B65A</div>
+  </div>
+
+  <h2 class="label">2 · Type</h2>
+  <div class="type">
+    <div><small>Gloock — titles, big words</small><div class="t-title">Friday 25th December</div></div>
+    <div><small>EB Garamond italic — narration</small><div class="t-narr">Once upon a Christmas afternoon, as the light turned gold over Nottingham, a little invitation set off down the lane to find you.</div></div>
+    <div><small>Mrs Saint Delafield — flourishes only</small><div class="t-script">Chapter One</div></div>
+    <div><small>Special Elite — facts</small><div class="t-fact">FRIDAY 25TH DECEMBER · FROM 3PM · NOTTINGHAM<br>Gifts: £15. One wrapped, unlabelled gift each.</div></div>
+  </div>
+
+  <h2 class="label">3 · Illustration technique</h2>
+  <div class="illo" id="illo">
+    <svg viewBox="0 0 520 300" role="img" aria-label="Sample ink drawing: a ribboned candlestick beside a Santa hat and holly berries">
+      <defs>
+        <filter id="boil"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+        <radialGradient id="glow"><stop offset="0" stop-color="#E8B65A" stop-opacity=".75"/><stop offset="1" stop-color="#E8B65A" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- glow -->
+      <circle cx="150" cy="48" r="46" fill="url(#glow)"/>
+      <!-- WASH layer, offset +6,+5 from ink -->
+      <g class="wash" transform="translate(6 5)">
+        <rect x="139" y="70" width="22" height="130" rx="4"/>
+        <path d="M122 262 C130 250 170 250 178 262 Z"/>
+        <path d="M300 250 C300 190 340 150 400 132 C420 160 440 200 452 250 Z"/>
+        <circle cx="70" cy="248" r="9"/><circle cx="86" cy="256" r="9"/><circle cx="76" cy="266" r="8"/>
+      </g>
+      <!-- INK layer -->
+      <g class="ink" filter="url(#boil)">
+        <!-- candle -->
+        <path class="draw" d="M140 200 L140 72 C140 68 160 68 160 72 L160 200"/>
+        <path class="draw" d="M150 70 L150 60"/>
+        <!-- candlestick -->
+        <path class="draw" d="M128 200 C128 196 172 196 172 200 C172 208 128 208 128 200 Z"/>
+        <path class="draw" d="M142 208 C136 222 164 222 158 236 C150 244 150 244 142 236 C136 228 164 214 158 208"/>
+        <path class="draw" d="M146 240 L146 252 M154 240 L154 252"/>
+        <path class="draw" d="M120 264 C122 250 178 250 180 264 C180 270 120 270 120 264 Z"/>
+        <!-- ribbon bow on candlestick -->
+        <path class="draw" d="M150 214 C132 202 118 206 122 216 C126 226 140 222 150 214 C160 206 176 206 178 216 C178 226 162 222 150 214"/>
+        <path class="draw" d="M148 216 C140 236 128 250 116 258 M152 216 C162 238 170 248 186 262"/>
+        <!-- santa hat -->
+        <path class="draw" d="M296 248 C292 230 304 222 316 222 L446 222 C460 222 462 238 454 248 C430 254 320 254 296 248 Z"/>
+        <path class="draw" d="M312 222 C322 172 356 140 404 128 C432 122 462 132 476 156 C482 168 482 180 478 188"/>
+        <path class="draw" d="M440 222 C438 196 446 176 466 168"/>
+        <circle class="draw" cx="482" cy="200" r="15"/>
+        <path class="draw" d="M330 236 C334 232 338 240 342 236 M370 238 C374 234 378 242 382 238 M410 236 C414 232 418 240 422 236"/>
+        <!-- holly berries + leaves -->
+        <circle class="draw" cx="70" cy="248" r="9"/><circle class="draw" cx="86" cy="256" r="9"/><circle class="draw" cx="76" cy="266" r="8"/>
+        <path class="draw" d="M64 246 C40 232 24 238 14 252 C30 252 36 266 52 266 C48 256 58 250 64 246 Z"/>
+        <path class="draw" d="M30 250 C40 252 52 252 62 248"/>
+        <path class="draw" d="M92 250 C104 226 124 222 138 226 C130 238 136 248 128 258 C118 250 104 254 92 250 Z"/>
+      </g>
+      <!-- flame (gold, unfiltered) -->
+      <g class="flame" style="transform-box:fill-box">
+        <path d="M150 58 C140 46 146 34 150 24 C154 34 160 46 150 58 Z" fill="#E8B65A" stroke="#8B1E1E" stroke-width="1.6"/>
+      </g>
+    </svg>
+  </div>
+  <div style="text-align:center"><button class="replay" onclick="replay()">↻ Replay ink draw-in</button></div>
+  <ul class="notes">
+    <li>Oxblood line, terracotta wash printed ~6px off-register underneath.</li>
+    <li>Turbulence wobble on the line, gently "boiling" (re-seeded every 300ms; off for reduced motion).</li>
+    <li>Ink draws in (~1.4s), then the wash floods in. Gold only appears as candle glow.</li>
+  </ul>
+
+  <h2 class="label">4 · Light across the walk</h2>
+  <div class="light">
+    <div style="background:linear-gradient(#F7EBD3,#F2EDE3)">Cover<br>afternoon linen</div>
+    <div style="background:linear-gradient(#F3D9A6,#F2E4CC)">Lane<br>golden low sun</div>
+    <div style="background:linear-gradient(#E9B58F,#EBD3BF)">Door<br>sunset</div>
+    <div style="background:linear-gradient(#D9A07C,#E3C5B0)">Tree<br>firelight</div>
+    <div style="background:linear-gradient(#5A2A2A,#7A3B33);color:#F2EDE3">Table<br>dark, candles</div>
+  </div>
+  <p class="notes">Dark scenes keep paper-coloured ink on a deep oxblood-brown wash, with gold glows around flames, so the "line art on paper" feel carries into night.</p>
+
+  <h2 class="label">5 · Components</h2>
+  <div class="ui" style="margin-bottom:24px">
+    <div class="baubles" aria-label="Progress">
+      <div class="bb"><b></b><i></i></div><div class="bb on"><b></b><i></i></div><div class="bb"><b></b><i></i></div><div class="bb"><b></b><i></i></div><div class="bb"><b></b><i></i></div><div class="bb"><b></b><i></i></div>
+    </div>
+  </div>
+  <div class="ui" style="margin-bottom:34px">
+    <button class="placecard yes">Save my seat</button>
+    <button class="placecard">Sadly, I can't make it</button>
+  </div>
+  <div class="ui" style="margin-bottom:28px">
+    <div class="namecard"><span>Sue</span>
+      <svg class="seal" viewBox="0 0 80 80" aria-hidden="true">
+        <path d="M40 4 C52 2 60 10 68 14 C76 22 78 30 76 40 C78 52 72 62 64 68 C56 76 46 78 38 76 C26 78 16 72 10 64 C2 56 2 44 4 36 C2 26 10 16 18 10 C24 4 32 4 40 4Z" fill="#C0262D"/>
+        <circle cx="40" cy="40" r="24" fill="none" stroke="#8B1E1E" stroke-width="2" opacity=".6"/>
+        <text x="40" y="49" text-anchor="middle" font-family="Gloock,serif" font-size="24" fill="#F2EDE3" opacity=".9">S&amp;D</text>
+      </svg>
+    </div>
+  </div>
+  <div class="ui"><button class="btn">Turn the page →</button><button class="replay" style="margin:0">Just the details</button></div>
+</main>
+
+<script>
+// measure paths for stroke-dash draw-in
+document.querySelectorAll('.draw').forEach(p=>{try{p.style.setProperty('--len',Math.ceil(p.getTotalLength()))}catch(e){}});
+function replay(){const s=document.querySelector('#illo svg');const c=s.cloneNode(true);s.replaceWith(c);document.querySelectorAll('.draw').forEach(p=>p.style.setProperty('--len',Math.ceil(p.getTotalLength())))}
+// gentle line boil
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let s=1;setInterval(()=>{const t=document.getElementById('turb');if(t)t.setAttribute('seed',(s=s%5+1))},300)}
+</script>
+</body>
+</html>
