@@ -94,7 +94,6 @@
     [[-235, -980], [235, -1560], [-235, -2140]].forEach(([x, z], i) => add({ id: 'lamp' + i, pop: true, stop: 'lane', x, y: G, z, w: 90, h: 360, svg: D.lamp() }));
     add({ id: 'signpost', pop: true, stop: 'lane', x: -20, y: G, z: -700, w: 560, h: 760, q: 1.6,
       layers: [{ svg: D.signpost(), x: 450, y: 0, w: 80, h: 760 }], draw: drawArms });
-    add({ id: 'ring', overlay: `<svg class="ring" viewBox="0 0 200 110" aria-hidden="true"><path d="M30 60 C26 20 120 8 168 30 C196 44 186 92 120 100 C64 106 22 92 28 58 C30 40 60 24 96 20" fill="none" stroke="#C0262D" stroke-width="5" stroke-linecap="round"/></svg>`, at: 'lane', x: 133, y: -156, z: -699, w: 148, h: 100 });
     add({ id: 'envelope', x: -250, y: -430, z: -760, w: 120, h: 86, q: 1.5, svg: D.envelope() });
     // the house
     add({ id: 'facade', x: 0, y: G + 40, z: -2400, w: 1200, h: 1320, q: 1, svg: D.facade() });
