@@ -103,6 +103,14 @@
     });
   }
 
+  // a fresh, blank place card (used by "Start again")
+  function reset(card) {
+    card.querySelector('.pcs').style.display = ''; card.querySelector('.rq').style.display = '';
+    card.querySelector('.nm').textContent = ''; card.querySelector('.seal').style.opacity = 0;
+    const m = card.querySelector('.rmsg'); m.textContent = '';
+    try { localStorage.removeItem('seat-rsvp'); } catch (e) { }
+  }
+
   function ics() {
     const E = C.event, d = s => s.replace(/[-:]/g, '').replace(/\.\d+/, '');
     const fold = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
@@ -113,5 +121,5 @@
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
   }
 
-  window.RSVP = { cardHTML, sheetHTML, wire, ics, store, slugify, SEAL };
+  window.RSVP = { cardHTML, sheetHTML, wire, reset, ics, store, slugify, SEAL };
 })();

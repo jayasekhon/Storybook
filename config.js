@@ -30,7 +30,8 @@ window.INVITE = {
     heading: "Gifts: £15",
     detail: "Bring one wrapped, unlabelled gift.",
     game: "We'll be playing Wicked Santa.",
-    rules: "Gifts can be stolen, so wrap it well and don't get too attached."
+    rules: "Take turns: unwrap a new gift, or steal one already opened. Had yours stolen? Go again!",
+    rulesHeading: "How to play"
   },
 
   rsvp: {

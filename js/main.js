@@ -234,9 +234,17 @@
     $('.h-cover', cover).classList.remove('done');
   }
   function backToCover() {
-    fadeCut(() => {
-      resetPresent(); idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
-    }, () => { busy = false; });
+    fadeCut(() => { resetStory(); }, () => { busy = false; });
+  }
+  // put the whole story back as it was: present wrapped, door shut, tag on the gifts, candles out, place card blank
+  function resetStory() {
+    endc.hidden = true; resetPresent();
+    state.knocked = false; door.open = 0; door.shake = 0;
+    const hd = $('.h-door', overlayRoot); if (hd) hd.classList.remove('done');
+    tag.face = 0; const f = $('.tag .front', overlayRoot); if (f) f.innerHTML = faces.gifts;
+    lit = false; glow.o = 0;
+    const pc = $('.placecard', overlayRoot); if (pc) window.RSVP.reset(pc);
+    idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
   }
 
   /* ---------- the door ---------- */
@@ -257,7 +265,7 @@
   const faces = {
     cover: `<span class="t-s">${esc(C.scenes.tree.tagFront)}</span><span class="t-hint">${esc(C.scenes.tree.tagHint)}</span>`,
     gifts: `<span class="t-h">${esc(C.gifts.heading)}</span><span class="t-b">${esc(C.gifts.detail)} ${esc(C.gifts.game)}</span><span class="t-hint">tap for the rules</span>`,
-    rules: `<span class="t-h">Wicked Santa</span><span class="t-b">${esc(C.gifts.rules)}</span><span class="t-hint">tap to turn back</span>`
+    rules: `<span class="t-h">${esc(C.gifts.rulesHeading || 'How to play')}</span><span class="t-b">${esc(C.gifts.rules)}</span><span class="t-hint">tap to turn back</span>`
   };
   const tag = { face: 0 };
   let wired = false;
@@ -321,9 +329,7 @@
   }
   $('.again', endc).addEventListener('click', () => {
     if (busy) return; busy = true;
-    fadeCut(() => {
-      endc.hidden = true; resetPresent(); idx = 0; settledAt = 'cover'; Object.assign(cam, pick(stops[0])); syncEnvelope(1, true); updateUI();
-    }, () => { busy = false; });
+    fadeCut(() => { resetStory(); }, () => { busy = false; });
   });
 
   /* ---------- just the details ---------- */
@@ -357,12 +363,12 @@
   btnNext.addEventListener('click', next);
   btnBack.addEventListener('click', back);
   $('.gift-stage', cover).addEventListener('click', () => { if (idx === 0) go(1); });
-  // tapping the scene itself: knock at the door, or walk on from the lane / an opened door
+  // tapping the scene itself: knock at the door, or walk on from the lane / an opened door / the tree
   canvas.addEventListener('click', () => {
     if (busy || dlg.open || !sheet.hidden) return;
     const id = stops[idx].id;
     if (id === 'door' && !state.knocked) knock();
-    else if (id === 'lane' || id === 'door') next();
+    else if (id === 'lane' || id === 'door' || id === 'tree') next();
   });
 
   let wAcc = 0, wQuiet = null, wFired = false;
