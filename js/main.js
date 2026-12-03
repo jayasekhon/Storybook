@@ -196,7 +196,7 @@
   function arrive() {
     const id = stops[idx].id;
     if (id === 'tree' && GS && !reduce) { const t = $('.tag', overlayRoot); if (t) GS.fromTo(t, { scale: .4, rotation: -18, y: -60, opacity: 0 }, { scale: 1, rotation: -3, y: 0, opacity: 1, duration: .8, ease: 'back.out(1.8)', delay: .15 }); }
-    if (id === 'table') lightCandles();
+    if (id === 'table') { lightCandles(); faceCard(1.1); }
   }
 
   /* ---------- the present: it opens, gold light spills out, we go into the glow and come out in the lane ---------- */
@@ -306,10 +306,7 @@
       },
       done() {
         fillEnd(); btnNext.classList.add('pulse'); state.replied = true;
-        if (stops[idx].id === 'table') {
-          const face = { x: 0, y: -110, z: -3570, rx: -4, ry: 0 };
-          if (reduce || !GS) Object.assign(cam, face); else GS.to(cam, { ...face, duration: 1.6, ease: 'power2.inOut', delay: .6 });
-        }
+        if (stops[idx].id === 'table') faceCard(.4);
       }
     });
     pc.addEventListener('click', e => { if (state.replied && !busy && !e.target.closest('button')) next(); });
@@ -319,6 +316,13 @@
     const hd = $('.ov[data-id=hintDoor]', overlayRoot); if (hd) { hd.style.pointerEvents = 'auto'; hd.addEventListener('click', () => { if (stops[idx].id === 'door') knock(); }); }
   }
   function setupTag() {}
+
+  /* ---------- the place card: after a look down the table, the view settles to face it ---------- */
+  const FACE = { x: 0, y: -110, z: -3570, rx: -4, ry: 0 };
+  function faceCard(delay) {
+    if (reduce || !GS) { Object.assign(cam, FACE); return; }
+    GS.to(cam, { ...FACE, duration: 1.6, ease: 'power2.inOut', delay, overwrite: 'auto' });
+  }
 
   /* ---------- candles ---------- */
   let lit = false;
